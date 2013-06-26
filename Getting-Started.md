@@ -3,7 +3,7 @@
 ## First test
 The <b>Feature Flipping</b> purpose is to enable and disable features at runtime. At first, we need to define the target features. 
 
-The easiest way is to create a <pre>[ff4j.xml]</pre> file in your classpath as follow :
+The easiest way is to create a <b>ff4j.xml</b> file in your classpath as follow :
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -26,7 +26,9 @@ public class GettingStartedCode01 {
     } else {
       fail();
     }
+
     Flipper.disableFeature("sayHello");
+
     if (Flipper.isFlipped("sayHello")) {
       fail();
     } else {
@@ -36,13 +38,11 @@ public class GettingStartedCode01 {
 }
 ```
 
-As nothing has been specified the Features will be load from [ff4j.xml] file and store into memory.
+Note : <i>As nothing has been specified the Features are loaded from default ff4j.xml file and stored into memory.</i>
 
-You can override the target file name and add/remove features programmatically.
+## Overriding default Configuration
 
-## Improve Configuration
-
-Please rename or copy the file [ff4j.xml] to create [ff4j-new.xml]. We can write :
+In the second example we will define our own configuration file and create new features programmatically. Please rename or copy the file ff4j.xml to create ff4j-new.xml.
 
 Our code becomes 
 
