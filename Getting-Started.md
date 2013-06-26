@@ -11,7 +11,7 @@ The easiest way is to create a <b>ff4j.xml</b> file in your classpath as follow 
  <feature uid="sayHello" enable="true" description="guess what..." />
 </features>
 ```
-Let's write the unfashionable HelloWorld.
+And write the unfashionable HelloWorld :
 
 ```java
 import static org.junit.Assert.fail;
@@ -42,9 +42,9 @@ Note : <i>As nothing has been specified the Features are loaded from default ff4
 
 ## Overriding default Configuration
 
-In the second example we will define our own configuration file and create new features programmatically. Please rename or copy the file ff4j.xml to create ff4j-new.xml.
+In this second example, the default configuration file is override and a new feature is created programmatically.
 
-Our code becomes 
+Please rename or copy the file ff4j.xml to create ff4j-new.xml
 
 ```java
 import static org.junit.Assert.fail;
@@ -54,31 +54,29 @@ import org.ff4j.store.InMemoryFeatureStore;
 import org.junit.Test;
 
 public class GettingStartedCode02 {
+  @Test
+  public void loadFromFile() {
+    
+    // Load from File
+    new Flipper(new InMemoryFeatureStore("ff4j-simple.xml"));
 
-	@Test
-	public void loadFromFile() {
+    // Create new
+   Flipper.createFeature(new Feature("AwesomeFeature2", true, "some desc"));
 		
-		// Load from File
-		new Flipper(new InMemoryFeatureStore("ff4j-simple.xml"));
+    if (Flipper.isFlipped("sayHello")) {
+      System.out.println("Hello World !! Yes it Works !");
+    } else {
+      fail();
+    }
 
-		// Create new
-		Flipper.createFeature(new Feature("AwesomeFeature2", true, "some desc"));
-		
-		// Testing feature...
-		if (Flipper.isFlipped("AwesomeFeature")) {
-			System.out.println("Yes it's great !!");
-		} else {
-			fail();
-		}
-		// Update the feature status
-		Flipper.disableFeature("AwesomeFeature");
-		
-		// Testing feature...
-		if (Flipper.isFlipped("AwesomeFeature")) {
-			fail();
-		} else {
-			System.out.println("Back to reality !!");
-		}
-	}
+    Flipper.disableFeature("sayHello");
+
+    if (Flipper.isFlipped("sayHello")) {
+      fail();
+    } else {
+       System.out.println("Back to reality !!");
+    }
+  }
+}
 }
 ```
