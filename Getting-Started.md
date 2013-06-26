@@ -1,8 +1,9 @@
 # Getting Started
 
-## My First Test
-The **Feature Flipping ** purpose is to enable and disable features at runtime. So first we need to define target features. The easy is to create a [ff4j.xml] file in your classpath as follow (you will notice later
-why it's an XML file) : 
+## First test
+The <b>Feature Flipping</b> purpose is to enable and disable features at runtime. At first, we need to define the target features. 
+
+The easy way to do so is to create a [ff4j.xml] file in your classpath as follow :
 
 <?xml version="1.0" encoding="UTF-8" ?>
 <features>
@@ -83,4 +84,3 @@ public class GettingStartedCode02 {
 	}
 }
 ```
-
