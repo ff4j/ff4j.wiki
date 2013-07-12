@@ -29,18 +29,12 @@ In this first simplest test, we would like to show we can start from almost noth
 2. Then let's write the following test : 
 
 ```java
-public class GettingStartedCode {
-  @Test
-  public void myFirstTest() {
-    // Default status disabled
-    FF4j.createFeature("someFeature");
-		
-    if (FF4j.isFlipped("someFeature")) {
-	System.out.println("Feature is UP !");
-    } else {
-        System.out.println("Feature is DOWN !");
-    }
-  }
+@Test
+public void myFirstTest() {
+   // Default status disabled
+   FF4j.createFeature("someFeature");
+
+   Assert.assertFalse(FF4j.isFlipped("someFeature"));
 }
 ```
 We create a `Feature` which default status is `disable`. When running this snippet got the string `Feature is DOWN !` in the console.
@@ -66,12 +60,10 @@ Each time a feature is created it's register into a store (default is in-memory)
 2. You can then write :
 
 ```java
-public class GettingStartedCode01 {
-  @Test
-  public void helloTest() {
-     if (isFlipped("first")) {
-	System.out.println("Hello World !! Yes it Works !");
-     }
+@Test
+public void helloTest() {
+  if (isFlipped("first")) {
+     // do something 
   }
 }
 ```
