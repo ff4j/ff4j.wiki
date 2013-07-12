@@ -29,11 +29,6 @@ In this first simplest test, we would like to show we can start from almost noth
 2. Then let's write the following test : 
 
 ```java
-package org.ff4j.test;
-
-import org.ff4j.FF4j;
-import org.junit.Test;
-
 public class GettingStartedCode {
   @Test
   public void myFirstTest() {
@@ -56,7 +51,7 @@ If we didn't explicit create the feature we would raised a `FeatureNotFoundExcep
 FF4j.autoCreateFeature(true);
 ```
 
-### Building &amp; Filling the FlipStore
+### Building &amp; Filling a FlipStore
 
 Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You will at least load a configuration file.
 
@@ -71,11 +66,6 @@ Each time a feature is created it's register into a store (default is in-memory)
 2. You can then write :
 
 ```java
-import static org.ff4j.FF4j.disableFeature;
-import static org.ff4j.FF4j.isFlipped;
-
-import org.junit.Test;
-
 public class GettingStartedCode01 {
   @Test
   public void helloTest() {
@@ -92,7 +82,7 @@ As nothing has been specified the Features are loaded from the default ff4j.xml 
 new FF4j(new InMemoryFeatureStore("ff4j.xml"));
 ```
 
-### Define the store with Spring
+### Define a FlipStore with Spring
 
 From the beginning we work with static method which is no more natural for us Spring users. Don't worry everything work also pretty well with Spring. (_but `ff4j-core` doesn't rely on Spring itself the only dependency is  `slf4j`)_. Here the following `applicationContext` file.
 
@@ -112,11 +102,89 @@ Not very interesting with default values, let's try to load feature from file `o
 <bean id="ff4.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
   <property name="locations" value="other-feature.xml" />
 </bean>
-
 ```
 
-### Define a FlipStore JDBC
-_to be defined, in progress _
+The test case becomes : 
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(locations={"classpath:*applicationContext-core-test.xml"})
+public class CoreTestSpring {
+  @Test
+  public void testWithSpring() {
+     Assert.assertTrue(FF4j.isFlipped("first"));
+   }
+}
+```
+
+### Define a JDBC FlipStore
+
+Features contains in XML files are loaded into memory. The features can then be updated at runtime (create/remove/delete) but when the application is restart all changes are lost. In the same way if the application is distributed on different node of a cluster you would expect to flip a feature for all nodes in the same time. 
+
+For this reason will we define a another `FlipStore`. In the following example I use a DataBase to persist my features.
+
+1. Please add the dependency jdbc to your project
+```xml
+<dependency>
+  <groupId>org.ff4j</groupId>
+  <artifactId>ff4j-jdbc</artifactId>
+  <version>current_version_of_the_component</version>
+</dependency>
+```
+
+2. FF4J provide ddl file `schema-ddl.sql` to create expected tables within Database.
+
+```sql
+CREATE TABLE FF4J_FEATURES (
+  UID     		VARCHAR(50),
+  ENABLE  		INTEGER NOT NULL,
+  DESCRIPTION 	VARCHAR(255),
+  STRATEGY		VARCHAR(255),
+  PRIMARY KEY(UID)
+);
+
+CREATE TABLE FF4J_ROLES (
+  FEAT_UID   VARCHAR(50) REFERENCES FF4J_FEATURES(UID),
+  ROLE_NAME    VARCHAR(50),
+  PRIMARY KEY(FEAT_UID, ROLE_NAME)
+);
+```
+
+3. To populate the database I also use a SQL File : `ff-store.sql`
+
+```sql
+INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('first',  1, 'FisrtJDBC');
+INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('second', 0, 'SecondJDBC');
+INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('third',  0, 'ThirdJDBC');
+INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('forth',  1, 'ForthJDBC');
+
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('first', 'ROLE_USER');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('second', 'ROLE_USER');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'X');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'Y');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'X');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'Y');
+```
+ 
+4. To run the test i will use the [Spring3 embedded dataBase] (http://static.springsource.org/spring/docs/3.0.0.M4/reference/html/ch12s08.html). The spring XML context file becomes : 
+```xml
+<!-- [...] -->
+<bean id="ff4j" class="org.ff4j.FF4j" p:store-ref="dbStore" />
+	
+<bean id="dbStore" class="org.ff4j.store.DataBaseFeatureStore" p:dataSource-ref="ff.jdbc.datasource" />
+	
+<jdbc:embedded-database id="ff.jdbc.datasource" type="HSQL">
+  <jdbc:script location="classpath:schema-ddl.sql"/>
+  <jdbc:script location="classpath:ff-store.sql"  />
+</jdbc:embedded-database>	
+```
+
+From external stores such as JDBC Database, you can export features as xml file. It could be very useful to realize deliveries from an environment to another. To realize such export please do (anyway, you will be able to do it through the provided web console)
+
+```java
+InputStream data = FeatureLoader.exportFeatures(FF4j.getStore().readAll());
+```
+
 
 ### Flipping with AOP
 _to be defined, in progress _
