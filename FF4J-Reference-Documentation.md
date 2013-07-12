@@ -182,11 +182,78 @@ INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'Y');
 From external stores such as JDBC Database, you can export features as xml file. It could be very useful to realize deliveries from an environment to another. To realize such export please do (anyway, you will be able to do it through the provided web console)
 
 ```java
-InputStream data = FeatureLoader.exportFeatures(FF4j.getStore().readAll());
+InputStream data = FF4j.exportFeatures();
 ```
 
 ### Flipping with AOP
-_to be defined, in progress_
+
+From the beginning of this tutorial, we use some tests statements within source code to execute the correct treatment. This approach is agile but it's quite intrusive into source code, we would like to rely on Injection of Control to inject the correct implementation of the service.
+
+FF4j provide a annotation to set on <b>Interface Methods</b>. At runtime, the target service is proxified by dedicated autoproxy (<b> Caution : to enable the Autoproxy please ensure that `org.ff4j.aop` is in your scanned packages.</b>).
+
+1. Please add the dependency aop to your project
+```xml
+<dependency>
+  <groupId>org.ff4j</groupId>
+  <artifactId>ff4j-aop</artifactId>
+  <version>current_version_of_the_component</version>
+</dependency>
+```
+
+2. We will define a interface with 2 implementations :
+
+```java
+public interface GreetingService {
+   @Flip(name="language-french", alterBean="greeting.french")
+   String sayHello(String name);
+}
+
+@Component("greeting.english")
+public class GreetingServiceEnglishImpl implements GreetingService {
+    public String sayHello(String name) {
+      return "Hello " + name;
+    }
+}
+
+@Component("greeting.french")
+public class GreetingServiceFrenchImpl implements GreetingService {
+	public String sayHello(String name) {
+		return "Bonjour " + name;
+	}
+}
+```
+
+The expected behavior is if the feature `language-french` is enabled the default implementation `greeting.english` will be dynamically replaced by `greeting.french`.
+
+Please not that all this source code is available on the GitHub repository.[HERE](https://github.com/clun/ff4j/tree/master/ff4j-aop/src/test/java/org/ff4j/aop)
+
+2. Let's focus on the Spring applicationContext file : 
+```xml
+<!-- Mandatory to enable AutoProxy -->
+<context:component-scan base-package="org.ff4j.aop"/>
+```
+
+3. Let's run the test
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration("classpath:applicationContext-ff4j-aop-test.xml")
+public class FeatureFlipperTest {
+
+	@Autowired
+	@Qualifier("greeting.english")
+	private GreetingService greeting;
+
+	@Test
+	public void testAnnotatedFlipping() {
+		FF4j.createFeature(new Feature("language-french", false));
+		Assert.assertTrue(greeting.sayHello("CLU").startsWith("Hello"));
+		FF4j.enableFeature("language-french");
+		Assert.assertTrue("Service did not flipped", greeting.sayHello("CLU").startsWith("Bonjour"));
+	}
+}
+```
+et voila ! This approach is better because it forces developer to create a new implementation of the target method. Both implementations won't be merged. BUT CAUTION, <b>note that the bean name are required and `@Qualifier` too.</b>. Indeed, they are several instance of the same interface in the classpath and the `@Autowired` annotation is not sufficient.
+
 
 ### Implement Authorization Management
 _to be defined, in progress_
