@@ -12,7 +12,7 @@ At a glance, what you could expect from this library is :
 
 We are done about introducing let's code.
 
-## Getting Started
+## Tutorial
 
 ### First contact with the API
 In this first simplest test, we would like to show we can start from almost nothing.
@@ -22,7 +22,7 @@ In this first simplest test, we would like to show we can start from almost noth
 <dependency>
   <groupId>org.ff4j</groupId>
   <artifactId>ff4j-core</artifactId>
-  <version>_${current_version_of_the_component}_</version>
+  <version>current_version_of_the_component</version>
 </dependency>
 ```
 
@@ -56,10 +56,11 @@ If we didn't explicit create the feature we would raised a `FeatureNotFoundExcep
 FF4j.autoCreateFeature(true);
 ```
 
-### Building a FlipStore
-Each you create a creature, by default it's store into memory. We don't expect you to define your features programmatically each time. You well load a configuration file. 
+### Building &amp; Filling the `FlipStore`
 
-1. Please the following <b>ff4j.xml</b> file in your classpath :
+Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You will at least load a configuration file.
+
+1. Please create the following <b>ff4j.xml</b> file in your classpath :
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -67,7 +68,7 @@ Each you create a creature, by default it's store into memory. We don't expect y
  <feature uid="sayHello" enable="true" description="guess what..." />
 </features>
 ```
-And write the unfashionable HelloWorld :
+2. You can then write :
 
 ```java
 import static org.ff4j.FF4j.disableFeature;
@@ -76,21 +77,18 @@ import static org.ff4j.FF4j.isFlipped;
 import org.junit.Test;
 
 public class GettingStartedCode01 {
-	
-	@Test
-	public void helloTest() {
-		
-		if (isFlipped("first")) {
-			System.out.println("Hello World !! Yes it Works !");
-		}
-		
-		disableFeature("first");
-		
-		if (!isFlipped("first")) {
-			System.out.println("Back to reality !!");
-		}
-	}
+  @Test
+  public void helloTest() {
+     if (isFlipped("first")) {
+	System.out.println("Hello World !! Yes it Works !");
+     }
+  }
 }
 ```
+Run the test.. it works !
+As nothing has been specified the Features are loaded from the default ff4j.xml file and stored into memory. Under the hood what happened is the following statement :
 
-Note : <i>As nothing has been specified the Features are loaded from default ff4j.xml file and stored into memory.</i>
+```java
+new FF4j(new InMemoryFeatureStore("ff4j.xml"));
+```
+
