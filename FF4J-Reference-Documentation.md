@@ -31,9 +31,11 @@ In this first simplest test, we would like to show we can start from almost noth
 ```java
 @Test
 public void myFirstTest() {
+   
    // Default status disabled
    FF4j.createFeature("someFeature");
 
+   // No FeatureNotFoundException but feature disable
    Assert.assertFalse(FF4j.isFlipped("someFeature"));
 }
 ```
@@ -62,13 +64,13 @@ Each time a feature is created it's register into a store (default is in-memory)
 ```java
 @Test
 public void helloTest() {
-  if (isFlipped("first")) {
-     // do something 
-  }
+   Assert.assertTrue(isFlipped("first"));
 }
 ```
 Run the test.. it works !
-As nothing has been specified the Features are loaded from the default ff4j.xml file and stored into memory. Under the hood what happened is the following statement :
+As nothing has been specified the Features are loaded from the default `ff4j.xml` file and stored into memory.
+
+Under the hood what happened is the following statement :
 
 ```java
 new FF4j(new InMemoryFeatureStore("ff4j.xml"));
@@ -240,7 +242,7 @@ public class FeatureFlipperTest {
 		FF4j.createFeature(new Feature("language-french", false));
 		Assert.assertTrue(greeting.sayHello("CLU").startsWith("Hello"));
 		FF4j.enableFeature("language-french");
-		Assert.assertTrue("Service did not flipped", greeting.sayHello("CLU").startsWith("Bonjour"));
+		Assert.assertTrue(greeting.sayHello("CLU").startsWith("Bonjour"));
 	}
 }
 ```
