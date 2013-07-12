@@ -26,7 +26,7 @@ In this first simplest test, we would like to show we can start from almost noth
 </dependency>
 ```
 
-2. Then let's write the following test
+2. Then let's write the following test : 
 
 ```java
 package org.ff4j.test;
@@ -56,7 +56,7 @@ If we didn't explicit create the feature we would raised a `FeatureNotFoundExcep
 FF4j.autoCreateFeature(true);
 ```
 
-### Building &amp; Filling the `FlipStore`
+### Building &amp; Filling the FlipStore
 
 Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You will at least load a configuration file.
 
@@ -92,3 +92,31 @@ As nothing has been specified the Features are loaded from the default ff4j.xml 
 new FF4j(new InMemoryFeatureStore("ff4j.xml"));
 ```
 
+### Define the store with Spring
+
+From the beginning we work with static method which is no more natural for us Spring users. Don't worry everything work also pretty well with Spring. (_but `ff4j-core` doesn't rely on Spring itself the only dependency is  `slf4j`)_. Here the following `applicationContext` file.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   http://www.springframework.org/schema/beans/spring-beans.xsd" >
+ <bean id="ff4j" class="org.ff4j.FF4j" />
+</beans>
+```
+
+Not very interesting with default values, let's try to load feature from file `other-feature.xml` this time :
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   http://www.springframework.org/schema/beans/spring-beans.xsd" >
+	<bean id="ff4j" class="org.ff4j.FF4j" >
+	   <property name="store" ref="ff4.store.inmemory" />
+	</bean>
+	<bean id="ff4.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
+	   <property name="locations" value="other-feature.xml" />
+	</bean>		
+</beans>
+```
