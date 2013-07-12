@@ -165,8 +165,8 @@ INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'Y');
 INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'X');
 INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'Y');
 ```
- 
-4. To run the test i will use the [Spring3 embedded dataBase] (http://static.springsource.org/spring/docs/3.0.0.M4/reference/html/ch12s08.html). The spring XML context file becomes : 
+
+4. To run the test i will use the [Spring3 embedded dataBase] (http://static.springsource.org/spring/docs/3.0.0.M4/reference/html/ch12s08.html). The spring XML context file becomes :
 ```xml
 <!-- [...] -->
 <bean id="ff4j" class="org.ff4j.FF4j" p:store-ref="dbStore" />
@@ -185,15 +185,19 @@ From external stores such as JDBC Database, you can export features as xml file.
 InputStream data = FeatureLoader.exportFeatures(FF4j.getStore().readAll());
 ```
 
-
 ### Flipping with AOP
-_to be defined, in progress _
+_to be defined, in progress_
 
 ### Implement Authorization Management
-_to be defined, in progress _
+_to be defined, in progress_
+* Spring Security
 
 ### Web Capabilities
-_to be defined, in progress _
+_to be defined, in progress_
+* Servlet
+* TagLib
 
 ### Flipping Strategy
-_to be defined, in progress _
+_to be defined, in progress_
+* ExpressionLanguageStrategy (e.g X= (A | B) & !C)
+* ChronStrategy
