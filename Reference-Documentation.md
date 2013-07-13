@@ -285,7 +285,9 @@ Today (2013/07/12) the only available implementation is based on [SpringSecurity
 </dependency>
 ```
 
-* We will define feature `first`, enabled and expecting for role `ROLE_USER` and `third` expecting for role `X` or `Y`. Please write the `ff4j.xml` configuration files as following : 
+* We will define feature `first`, enabled and expecting for role `ROLE_USER`
+* We will define feature `third`, enabled and expecting for role `X` or `Y`
+* Please write the `ff4j.xml` configuration files as following : 
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -340,7 +342,7 @@ public class FlipSecurityTests {
 }
 ```
 
-* Please note that `user1` with only one role (spring GrantedAuthority) : `ROLE_USER`.   Let's flip
+* Please note that `user1` has only one ROLE : `ROLE_USER`. Let's flip then :
 
 ```java
 //[...]
@@ -352,11 +354,12 @@ public class FlipSecurityTests {
 		
   // init
   new FF4j(new InMemoryFeatureStore(), new SpringSecurityAuthorisationManager());
-        // not autorized because bad credential
-        Assert.assertFalse(FF4j.isFlipped("third"));
-        // autorized because role ROLE_USER
-        Assert.assertTrue(FF4j.isFlipped("first"));
-	}
+  
+  // not autorized because bad credential
+  Assert.assertFalse(FF4j.isFlipped("third"));
+  // autorized because role ROLE_USER
+  Assert.assertTrue(FF4j.isFlipped("first"));
+}
 ```
 
 ### 7 - Web Capabilities
