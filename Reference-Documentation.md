@@ -1,4 +1,3 @@
-### Table of Content
 1 - [First contact with the API](#first-contact)
 <br/>2 - [Building &amp; Filling a FlipStore](#building-filling)
 <br/>3 - [Define a FlipStore with Spring](#flipstore-spring)
