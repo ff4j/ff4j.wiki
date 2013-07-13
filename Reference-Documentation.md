@@ -3,7 +3,7 @@
 <br/>3 - [Integration with Spring Framework](#flipstore-spring)
 <br/>4 - [Define a JDBC FlipStore](#flipstore-jdbc)
 <br/>5 - [Flipping with AOP](#flipstore-aop)
-<br/>6 - _Implement Authorization Management_
+<br/>6 - [Implement Authorization Management](#security)
 <br/>7 - _Web Capabilities_
 <br/>8 - _Flipping Strategy_
 
@@ -255,15 +255,109 @@ In the previous test class, I injected the default implementation `@Qualifier("g
 
 _Note : the bean <b>id</b> are required and must be specified with the `@Qualifier` annotation. They are several implementation of the same interface in your classpath and the `@Autowired` annotation is not sufficient_
 
+<a name="security"/>
 ### 6 - Implement Authorization Management
 
-Sometimes, you would expected to allow a feature for only a subset of users. The main use cases is to test in real conditions the last beta-feature .... but only for the beta-testers.
+Sometimes, you would expect to allow a feature for only a subset of users. The main use cases is to test in real conditions the last beta-feature .... but only with your beta-testers.
 
-<p/>First you will have to choose your `AuthorizationManager`. FF4j does not intend to create a security context but reuse an existing one and filter on existing roles.
+<p/>Firstly you will have to choose your security provider. FF4j does not intend to create a security context but reuse an existing one and perform filter on roles. Roles are provided by implementations of the following interface :
 
-_to be defined, in progress_
+```java
+public interface AuthorizationsManager {
 
-* Spring Security
+  // current user roles to be filtered
+  Set < String > getAuthenticatedUserRoles();
+
+  // union of all roles, useful through web console to grant permissions
+  Set < String > getEveryOneRoles();
+}
+```
+
+Today (2013/07/12) the only available implementation is based on [SpringSecurity](http://www.springsource.org/spring-security). Let's see how to do this :
+
+* Please add the dependency `ff4j-security-spring` to your project. You can see the dependency tree of this component [HERE](https://raw.github.com/clun/ff4j/master/src/site/ff4j-security-spring-graph.png)
+
+```xml
+<dependency>
+  <groupId>org.ff4j</groupId>
+  <artifactId>ff4j-security-spring</artifactId>
+  <version>...</version>
+</dependency>
+```
+
+* We will define feature `first`, enabled and expecting for role `ROLE_USER` and `third` expecting for role `X` or `Y`. Please write the `ff4j.xml` configuration files as following : 
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<features>
+
+ <feature uid="first" enable="true" description="description" >
+  <auth role="ROLE_USER" />
+ </feature>
+	
+ <feature uid="third" enable="true" >
+  <auth role="X" />
+  <auth role="Y" />
+ </feature>
+
+</features>
+```
+* To add user-role in the database please populate `FF4J_ROLES` table : 
+
+```sql
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('first', 'ROLE_USER');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'X');
+INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'Y');
+```
+
+* In the following test case, I programmatically create a SpringSecurityContext. In an application which already use SpringSecurity you would have to do anything.
+
+```java
+public class FlipSecurityTests {
+	
+ /** Security context. */
+ private SecurityContext securityCtx;
+	
+ @Before
+ public void setUp() throws Exception {
+   securityCtx = SecurityContextHolder.getContext();
+   SecurityContext context = new SecurityContextImpl();
+   List < GrantedAuthority> listOfRoles = new ArrayList<GrantedAuthority>();
+   listOfRoles.add( new GrantedAuthorityImpl("ROLE_USER"));
+   User u1 = new User("user1", "user1", true, true, true, true, listOfRoles);
+   UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(u1.getUsername(),  u1.getPassword(), u1.getAuthorities());
+   token.setDetails(u1);
+   context.setAuthentication(token);
+   SecurityContextHolder.setContext(context);
+ }
+
+ @After
+ public void tearDown() {
+   SecurityContextHolder.setContext(securityCtx);
+ }
+
+//[...]
+}
+```
+
+* Please note that `user1` with only one role (spring GrantedAuthority) : `ROLE_USER`.   Let's flip
+
+```java
+//[...]
+ @Test
+ public void testIsAuthenticatedAndAuthorized() {
+  // check authentication	
+  Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+  Assert.assertTrue(auth.isAuthenticated());
+		
+  // init
+  new FF4j(new InMemoryFeatureStore(), new SpringSecurityAuthorisationManager());
+        // not autorized because bad credential
+        Assert.assertFalse(FF4j.isFlipped("third"));
+        // autorized because role ROLE_USER
+        Assert.assertTrue(FF4j.isFlipped("first"));
+	}
+```
 
 ### 7 - Web Capabilities
 _to be defined, in progress_
