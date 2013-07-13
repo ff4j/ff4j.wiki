@@ -19,7 +19,7 @@ You can see the dependency tree [HERE](https://raw.github.com/clun/ff4j/master/s
 <dependency>
   <groupId>org.ff4j</groupId>
   <artifactId>ff4j-core</artifactId>
-  <version>current_version_of_the_component</version>
+  <version>...</version>
 </dependency>
 ```
 
@@ -120,7 +120,7 @@ When working with `InMemoryFeatureStore`, features are loaded from XML files at 
 <dependency>
   <groupId>org.ff4j</groupId>
   <artifactId>ff4j-jdbc</artifactId>
-  <version>current_version_of_the_component</version>
+  <version>...</version>
 </dependency>
 ```
 
@@ -443,7 +443,63 @@ Here we reached advanced functionalities which open the door for <b>A/B Testing<
 
 #### Sample 1 : Feature D is conditionned by combinaison of other features (A,B,C)
 
+The expression language FlippingStrategy (defined in ff4j-core) allow to define a Feature as a combination of other features. For our example we'll define A,B,C,D features as `D = (A AND B) OR (NOT(C))`.
+
+* First create the ff4.xml file : _(note the 2 extra attibutes strategy and expression)_
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<features>
+ <feature uid="A" enable="true" />
+ <feature uid="B" enable="false" />
+ <feature uid="C" enable="false" />
+ <feature uid="D" enable="true" 
+	strategy="org.ff4j.strategy.el.ExpressionFlipStrategy"
+	expression="A &amp; B | !C" />
+</features>
+```
+
+* Then test it :
+
+```java
+@Test
+public void testExpression() throws Exception {
+    // true because 'C' is false	
+    Assert.assertTrue(isFlipped("D"));
+    
+    enableFeature("C");
+    Assert.assertFalse(isFlipped("D"));
+		
+    // true because both A and B are enabled
+    enableFeature("B");
+    Assert.assertTrue(isFlipped("D"));
+}
+```
+
 #### Sample 2 : Feature is enabled only between 9:00am to 18:00.
 
-* ExpressionLanguageStrategy (e.g X= (A | B) & !C)
-* ChronStrategy
+In this example we would like to limit the display of the button call me to office hours. To do so we'll create a custom `FlippingStrategy`.
+
+* Implement your `FlippingStrategy`. The `init` method is dedicated
+
+```java
+public class OfficeHoursFlippingStrategy implements FlippingStrategy {
+  private int start;
+  private int end;
+	
+  /** {@inheritDoc} */
+  public void init(String featureName, String initValue) {
+    String[] inits = initValue.split("-");
+    start = new Integer(inits[0]);
+    end = new Integer(inits[1]);
+  }
+	
+  /** {@inheritDoc} */
+  public boolean activate(String featureName, Object... executionContext) {
+    int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+    return (currentHour >= start && currentHour < end);
+  }
+}
+```
+
+* The define your `ff4j.xml` file : 
