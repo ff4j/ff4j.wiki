@@ -1,1 +1,1 @@
-You probably attempt to reach [Reference Documentation]
+You probably attempt to reach [[Reference Documentation]]
