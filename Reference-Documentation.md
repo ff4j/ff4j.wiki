@@ -8,10 +8,12 @@
 <br/>8 - _Flipping Strategy_
 
 <a name="first-contact"/>
-### First contact with the API
-In this test, we would like to show how to start coding with the core API.
+### 1 - First contact with the API
+***
+In this test, we would like to show how to start coding with the core API. `ff4j-core` only rely on `slf4j-api`, no extra dependency required.
+You can see the dependency tree [HERE](https://raw.github.com/clun/ff4j/master/src/site/ff4j-core-graph.png) (`mvn -P graph graph:project`). 
 
-1. Please add this dependency in your `pom.xml` file. This is the only required dependency to work with ff4j.
+* Please add this dependency to your `pom.xml` file.
 
 ```xml
 <dependency>
@@ -21,11 +23,7 @@ In this test, we would like to show how to start coding with the core API.
 </dependency>
 ```
 
-ff4j-core only rely on slf4j, no extra dependency. (_mvn -P graph graph:project_)
-
-
-
-2. Then let's write the following test : 
+* Then here is a sample test : 
 
 ```java
 @Test
@@ -38,20 +36,18 @@ public void myFirstTest() {
    Assert.assertFalse(FF4j.isFlipped("someFeature"));
 }
 ```
-We create a `Feature` which default status is `disable`. When running this snippet got the string `Feature is DOWN !` in the console.
-
-If we didn't explicit create the feature we would raised a `FeatureNotFoundException`. But you can force the autocreation of feature with the following statement in your code : 
+We create a `Feature` which default status is `disable`. The test is here successful. If the feature is not explicitly created, it would raised the exception `FeatureNotFoundException`. Note that you can force the autocreation of feature with the following statement in your code : 
 
 ```java
 FF4j.autoCreateFeature(true);
 ```
 
 <a name="building-filling"/>
-### Initialize a FlipStore from ff4j.xml file
+### 2 - Initialize a FlipStore from ff4j.xml file
+***
+Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You would prefer load a configuration file.
 
-Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You will at least load a configuration file.
-
-1. Please create the following <b>ff4j.xml</b> file in your classpath :
+* Please create the following `ff4j.xml` file in your classpath :
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -59,7 +55,7 @@ Each time a feature is created it's register into a store (default is in-memory)
  <feature uid="sayHello" enable="true" description="guess what..." />
 </features>
 ```
-2. You can then write :
+* You can then write :
 
 ```java
 @Test
@@ -67,39 +63,38 @@ public void helloTest() {
    Assert.assertTrue(isFlipped("first"));
 }
 ```
-Run the test.. it works !
-As nothing has been specified the Features are loaded from the default `ff4j.xml` file and stored into memory.
-
-Under the hood what happened is the following statement :
+As nothing has been specified to `FF4j` the features are loaded from the (default) `ff4j.xml` file and stored into memory. Under the hood, what happened is the following statement :
 
 ```java
 new FF4j(new InMemoryFeatureStore("ff4j.xml"));
 ```
 
 <a name="flipstore-spring"/>
-### Integration with Spring Framework
+### 3 - Integration with Spring Framework
+***
+From the start we work with static methods which is no natural for us Spring users. Don't worry everything work perfectly with Spring. (`ff4j-core` itself doesn't rely on Spring).
 
-From the beginning we work with static method which is no more natural for us Spring users. Don't worry everything work also pretty well with Spring. (_but `ff4j-core` doesn't rely on Spring itself the only dependency is  `slf4j`)_. Here the following `applicationContext` file.
+<p/>Here is the default declaration of bean `ff4j` in Spring application context file.
 
 ```xml
-<!-- [...] -->
 <bean id="ff4j" class="org.ff4j.FF4j" />
 ```
 
-Not very interesting with default values, let's try to load feature from file `other-feature.xml` this time :
+Not very interesting with default values, let's try to load features from the non-standar configuration file let's say `other-feature.xml`. 
+
+<p/>The beans declaration becomes: 
 
 ```xml
-<!-- [...] -->
 <bean id="ff4j" class="org.ff4j.FF4j" >
-  <property name="store" ref="ff4.store.inmemory" />
+  <property name="store" ref="ff4j.store.inmemory" />
 </bean>
 
-<bean id="ff4.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
+<bean id="ff4j.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
   <property name="locations" value="other-feature.xml" />
 </bean>
 ```
 
-The test case becomes : 
+The Test Case here : 
 
 ```java
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -113,13 +108,14 @@ public class CoreTestSpring {
 ```
 
 <a name="flipstore-jdbc"/>
-### Define a JDBC FlipStore
+### 4 - Define a JDBC FlipStore
+***
+When working with `InMemoryFeatureStore`, features are loaded from XML files at initialization. Then, the features can be updated at runtime (create/remove/delete) but <b>when the application restarts all changes are lost.</b>
 
-Features contains in XML files are loaded into memory. The features can then be updated at runtime (create/remove/delete) but when the application is restart all changes are lost. In the same way if the application is distributed on different node of a cluster you would expect to flip a feature for all nodes in the same time. 
+<p/>With real life applications you would expect to keep the feature statuses saved when the application restarts (so do I). To do so, we provide another implementations of `FeatureStore` like `DataBaseFeatureStore` to store Features into database.
 
-For this reason will we define a another `FlipStore`. In the following example I use a DataBase to persist my features.
+* Please add the dependency jdbc to your project. You can see the dependency tree of this component [HERE](https://raw.github.com/clun/ff4j/master/src/site/ff4j-jdbc-graph.png) (`mvn -P graph graph:project`).
 
-1. Please add the dependency jdbc to your project
 ```xml
 <dependency>
   <groupId>org.ff4j</groupId>
@@ -128,8 +124,7 @@ For this reason will we define a another `FlipStore`. In the following example I
 </dependency>
 ```
 
-2. FF4J provide ddl file `schema-ddl.sql` to create expected tables within Database.
-
+* ff4j provides you `schema-ddl.sql` to create expected tables within target database :
 ```sql
 CREATE TABLE FF4J_FEATURES (
   UID     		VARCHAR(50),
@@ -146,23 +141,17 @@ CREATE TABLE FF4J_ROLES (
 );
 ```
 
-3. To populate the database I also use a SQL File : `ff-store.sql`
+* For our test, I populate the database with the following file `ff-store.sql` :
 
 ```sql
 INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('first',  1, 'FisrtJDBC');
 INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('second', 0, 'SecondJDBC');
 INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('third',  0, 'ThirdJDBC');
 INSERT INTO FF4J_FEATURES(UID, ENABLE, DESCRIPTION) VALUES('forth',  1, 'ForthJDBC');
-
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('first', 'ROLE_USER');
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('second', 'ROLE_USER');
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'X');
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('third', 'Y');
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'X');
-INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'Y');
 ```
 
-4. To run the test i will use the [Spring3 embedded dataBase] (http://static.springsource.org/spring/docs/3.0.0.M4/reference/html/ch12s08.html). The spring XML context file becomes :
+* To run the test i will use the [Spring3 embedded dataBase] (http://static.springsource.org/spring/docs/3.0.0.M4/reference/html/ch12s08.html). The spring XML context file becomes :
+
 ```xml
 <!-- [...] -->
 <bean id="ff4j" class="org.ff4j.FF4j" p:store-ref="dbStore" />
@@ -175,34 +164,50 @@ INSERT INTO FF4J_ROLES(FEAT_UID, ROLE_NAME)  VALUES('forth', 'Y');
 </jdbc:embedded-database>	
 ```
 
-From external stores such as JDBC Database, you can export features as xml file. It could be very useful to realize deliveries from an environment to another. To realize such export please do (anyway, you will be able to do it through the provided web console)
+From external stores such as JDBC Database, you can <b>export features as xml file</b>. 
+
+<p/>It could be very useful to realize deliveries from an environment to another. To realize such export please do 
 
 ```java
 InputStream data = FF4j.exportFeatures();
 ```
+_Note : you would probably prefer to export features through the provided web console_
 
 <a name="flipstore-aop"/>
-### Flipping with AOP
+### 5 - Flipping with AOP
 
-From the beginning of this tutorial, we use some tests statements within source code to execute the correct treatment. This approach is agile but it's quite intrusive into source code, we would like to rely on Injection of Control to inject the correct implementation of the service.
+From the beginning of this tutorial, we use intrusive tests statements within source code to perform flipping.
 
-FF4j provide a annotation to set on <b>Interface Methods</b>. At runtime, the target service is proxified by dedicated autoproxy (<b> Caution : to enable the Autoproxy please ensure that `org.ff4j.aop` is in your scanned packages.</b>).
+```java
+if (FF4j.isFlipped("feat")) {
+  // new code
+} else {
+  // legacy
+}
+```
 
-1. Please add the dependency aop to your project
+<p/>This approach is agile but it's quite intrusive into source code, a good alternative is to rely on [Dependency Injection](http://en.wikipedia.org/wiki/Dependency_Injection)  to inject the correct implementation of the target service at runtime. FF4j provide the `@Flip` annotation to perform flipping on whole methods.
+
+<p/>At runtime, the target service is proxified by the FF4j Autoproxy.
+
+* Please add the dependency `ff4j-aop` to your project. You can see the dependency tree of this component [HERE](https://raw.github.com/clun/ff4j/master/src/site/ff4j-aop-graph.png)
+
 ```xml
 <dependency>
   <groupId>org.ff4j</groupId>
   <artifactId>ff4j-aop</artifactId>
-  <version>current_version_of_the_component</version>
+  <version>...</version>
 </dependency>
 ```
 
-2. We will define a interface with 2 implementations :
+* We define an interface with 2 sample implementations :
 
 ```java
 public interface GreetingService {
+
    @Flip(name="language-french", alterBean="greeting.french")
    String sayHello(String name);
+
 }
 
 @Component("greeting.english")
@@ -220,17 +225,13 @@ public class GreetingServiceFrenchImpl implements GreetingService {
 }
 ```
 
-The expected behavior is if the feature `language-french` is enabled the default implementation `greeting.english` will be dynamically replaced by `greeting.french`.
+* To enable the Autoproxy, please ensure that `org.ff4j.aop` is in your spring scanned packages :
 
-Please not that all this source code is available on the GitHub repository.[HERE](https://github.com/clun/ff4j/tree/master/ff4j-aop/src/test/java/org/ff4j/aop)
-
-2. Let's focus on the Spring applicationContext file : 
 ```xml
-<!-- Mandatory to enable AutoProxy -->
 <context:component-scan base-package="org.ff4j.aop"/>
 ```
 
-3. Let's run the test
+* And finally the dedicated test
 ```java
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration("classpath:applicationContext-ff4j-aop-test.xml")
@@ -249,19 +250,27 @@ public class FeatureFlipperTest {
 	}
 }
 ```
-et voila ! This approach is better because it forces developer to create a new implementation of the target method. Both implementations won't be merged. BUT CAUTION, <b>note that the bean name are required and `@Qualifier` too.</b>. Indeed, they are several instance of the same interface in the classpath and the `@Autowired` annotation is not sufficient.
 
+In the previous test class, I injected the default implementation `@Qualifier("greeting.english")`. If the feature is not enabled, it's the `GreetingServiceEnglishImpl` class that will be executed. If I enable the feature `language-french` _(defined in the annotation)_, the alter-bean `language-french` will be fetch and executed.
 
-### Implement Authorization Management
+_Note : the bean <b>id</b> are required and must be specified with the `@Qualifier` annotation. They are several implementation of the same interface in your classpath and the `@Autowired` annotation is not sufficient_
+
+### 6 - Implement Authorization Management
+
+Sometimes, you would expected to allow a feature for only a subset of users. The main use cases is to test in real conditions the last beta-feature .... but only for the beta-testers.
+
+<p/>First you will have to choose your `AuthorizationManager`. FF4j does not intend to create a security context but reuse an existing one and filter on existing roles.
+
 _to be defined, in progress_
+
 * Spring Security
 
-### Web Capabilities
+### 7 - Web Capabilities
 _to be defined, in progress_
 * Servlet
 * TagLib
 
-### Flipping Strategy
+### 8 - Flipping Strategy
 _to be defined, in progress_
 * ExpressionLanguageStrategy (e.g X= (A | B) & !C)
 * ChronStrategy
