@@ -1,6 +1,6 @@
 1 - [First contact with the API](#first-contact)
-<br/>2 - [Building &amp; Filling a FlipStore](#building-filling)
-<br/>3 - [Define a FlipStore with Spring](#flipstore-spring)
+<br/>2 - [Initialize a FlipStore from ff4j.xml file](#building-filling)
+<br/>3 - [Integration with Spring Framework](#flipstore-spring)
 <br/>4 - [Define a JDBC FlipStore](#flipstore-jdbc)
 <br/>5 - [Flipping with AOP](#flipstore-aop)
 <br/>6 - _Implement Authorization Management_
@@ -9,9 +9,10 @@
 
 <a name="first-contact"/>
 ### First contact with the API
-In this first simplest test, we would like to show we can start from almost nothing.
+In this test, we would like to show how to start coding with the core API.
 
-1. Please add the dependency core to your project
+1. Please add this dependency in your `pom.xml` file. This is the only required dependency to work with ff4j.
+
 ```xml
 <dependency>
   <groupId>org.ff4j</groupId>
@@ -19,6 +20,10 @@ In this first simplest test, we would like to show we can start from almost noth
   <version>current_version_of_the_component</version>
 </dependency>
 ```
+
+ff4j-core only rely on slf4j, no extra dependency. (_mvn -P graph graph:project_)
+
+
 
 2. Then let's write the following test : 
 
@@ -42,7 +47,7 @@ FF4j.autoCreateFeature(true);
 ```
 
 <a name="building-filling"/>
-### Building &amp; Filling a FlipStore
+### Initialize a FlipStore from ff4j.xml file
 
 Each time a feature is created it's register into a store (default is in-memory). We don't expect you to define your features programmatically each time (can be handful for testing purpose though). You will at least load a configuration file.
 
@@ -72,7 +77,7 @@ new FF4j(new InMemoryFeatureStore("ff4j.xml"));
 ```
 
 <a name="flipstore-spring"/>
-### Define a FlipStore with Spring
+### Integration with Spring Framework
 
 From the beginning we work with static method which is no more natural for us Spring users. Don't worry everything work also pretty well with Spring. (_but `ff4j-core` doesn't rely on Spring itself the only dependency is  `slf4j`)_. Here the following `applicationContext` file.
 
