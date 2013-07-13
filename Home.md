@@ -1,4 +1,4 @@
-### 1 min Introduction
+### Introduction
 
 FF4J (Feature Flipping for Java) implements the Feature Toggle agile development practice. It allows you to easily enable, disable and test state of features at runtime.
 
