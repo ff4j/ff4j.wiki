@@ -14,6 +14,12 @@ We are done about introducing let's code.
 
 ## Tutorial
 
+### Table of Content
+1 - [First contact with the API](#first-contact-with-the-api)
+2 - [Building &amp; Filling a FlipStore](##building--filling-a-flipstore)
+
+
+
 ### First contact with the API
 In this first simplest test, we would like to show we can start from almost nothing.
 
