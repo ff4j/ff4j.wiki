@@ -5,7 +5,7 @@
 <br/>5 - [Flipping with AOP](#flipstore-aop)
 <br/>6 - [Implement Authorization Management](#security)
 <br/>7 - [Web Capabilities](#web)
-<br/>8 - _Flipping Strategy_
+<br/>8 - [Flipping Strategy](#strategy)
 
 <a name="first-contact"/>
 ### 1 - First contact with the API
@@ -478,9 +478,11 @@ public void testExpression() throws Exception {
 
 #### Sample 2 : Feature is enabled only between 9:00am to 18:00.
 
-In this example we would like to limit the display of the button call me to office hours. To do so we'll create a custom `FlippingStrategy`.
+In this example we would like to limit the display a button "call me" to office hours.
 
-* Implement your `FlippingStrategy`. The `init` method is dedicated
+![Alt ScreenShot](https://raw.github.com/clun/ff4j/master/src/site/call-us.png)
+
+* First, implement your own `FlippingStrategy`. The `init` method is used to initialize component with configuration default values. (attribute `expression` in ff4j.xml)
 
 ```java
 public class OfficeHoursFlippingStrategy implements FlippingStrategy {
@@ -502,4 +504,24 @@ public class OfficeHoursFlippingStrategy implements FlippingStrategy {
 }
 ```
 
-* The define your `ff4j.xml` file : 
+* The define your `ff4j.xml` file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<features>
+  <feature uid="displayCallMeButton" enable="true" 
+    strategy="org.ff4j.test.strategy.OfficeHoursFlippingStrategy"
+    expression="9-18" />
+</features>
+```
+
+* And the unit test : 
+
+```java	
+@Test
+public void testExpression() throws Exception {
+  Assert.assertTrue(FF4j.isFlipped("displayCallMeButton"));
+}
+```
+
+_Please note that this unit test could failed depending on what time is it :-)_
