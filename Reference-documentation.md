@@ -1,1 +1,0 @@
-[Feature Toggle] (http://martinfowler.com/bliki/FeatureToggle.html) by Martin Fowler
