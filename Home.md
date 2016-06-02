@@ -1,0 +1,1 @@
+This wiki will stand as reference documentation for FF4J. Currently recopy the PDF and enrich bit by bit
