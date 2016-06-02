@@ -1,29 +1,31 @@
-1. [Home](Introduction-to-FeatureToggle)
-
-* Feature Toggle
- 1. Definition
+1. [Feature Toggle](Introduction-to-FeatureToggle)
+ * Definition
  * Use Cases
-    * Continuous Delivery
-    * Ops and Infrastructure
-	* Business Toggle
-	
-* Getting Started
+* [Getting Started]()
  * 5 min tutorial
  * Access Samples
- 
-* Core concepts
+* [Core Concepts]()
  * Features
  * FeatureStore
  * PropertyStore
  * FF4j
- * Feature Groups
- * Aspect Oriented Programming
  * Permissions and security
  * Flipping Strategy
+* [Advanced Concepts]()
+ * Feature Groups
+ * Aspect Oriented Prog.
  * Audit
  * Caching
- 
-* Stores Technologies
+ * TagLib
+ * Thymeleaf integration
+ * Spring integration 
+ * Spring-Boot integration
+* [UI and Administration]()
+ * Administration Console
+ * Web API
+ * Command Line interface
+ * JMX Support
+* [Store Technologies]()
  * InMemory
  * RDBMS
  * JCache
@@ -31,18 +33,4 @@
  * Neo4j
  * EhCache
  * HttpClient
- 
-* Web
- * Administration Console
- * Web API
- * TagLib
- * Integration Thymeleaf
-
-* Advanced
- * Integration with Spring
- * Spring Boot integration
- * Command Line interface
- * JMX Support
- 
-
-	
+* [Samples Library]()
