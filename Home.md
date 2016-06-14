@@ -1,15 +1,9 @@
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/ff4j.png" 
     style="height:200px"/>
-
-# Reference Documentation
-
 ## Definitions
-
-### Feature Toggle
 
 **Feature toggle** (also known as feature flipping, feature flags or feature bits) is the capacity for a program or an application to enable and disable programmatically features and possibly at runtime. The source code implements different branches which are executed or not throught the evaluation of flags. Activations are performed through dedicated consoles and tools (web, ssh, jmx, api…).
 
-### Feature
 <table>
 <tr>
 <td>
@@ -21,8 +15,6 @@ A <b>feature</b> could be defined as a small unit of business logic that is used
 </td>
 </tr>
 </table>
-
-### FF4J
 
 **FF4J**, stands as feature flipping for java, and is a proposition for Feature Toggle written in Java. The following guide will present you all capabilities offered by the framework. To get a shorter overview please check ff4.org. For any question related to this guide use the dedicated mailing list.
 
@@ -67,6 +59,34 @@ This operation may become very complex if several releases have been performed s
 <br/>Dark launch is the capacity to activate features for a fixed ratio of incoming requests in order to measure technical impacts (performance, reliability....). This way there is no more need of dedicated environment like pre-production to assess patches impacts. As discuss later, ff4j provides "PonderationStrategy"" to implement this use case.
 
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-zdd-dark-launch.png" style="height:200px"/>
+
+### Ops and Infrastructure
+
+#### Graceful Degradation
+The graceful degradation is a capability of a system to disable non-core functionnalities to free ressources for more important ones. As an example, on heavy load of an e-commerce website, you can priorize the requests of customers which already have something in their cart, they are more likely to buy something. When a request hit the landing page, and feature toggle strategy evaluates that it's not an important one, the user could be redirect to a dedicated page telling him to try later.
+Another example is the set up of quota. Imagine you would like to create a chatroom with 20 people. Once the quota is reached, the new users will be put in waiting room.
+
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-ops-graceful-degradation.png" style="height:200px"/>
+
+#### Service Catalog
+A feature can be distributed among several applications. For those uses cases the features storage is a unique repository and all applications work as clients. Once the administrator toggle off a feature, a whole part of IS could shut down. This pattern can be used to handle a collection of services.
+
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-ops-service-catalog.png" style="height:200px"/>
+
+### Business Toggle
+
+#### Overview
+The flipping of features can be driven by a set of high level rules with a decision table or decision tree. For thoses cases you should implement your own logic and not only rely on a single flag. We use the term business rules but also for ff4j Flipping Strategy. The behaviour is described in the following flowchart :
+ 
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-02-sequencediagram-core.png" style="height:200px"/>
+
+#### A/B Testing
+
+This term is well defined in wikipedia with : "In marketing and business intelligence, A/B testing is jargon for a randomized experiment with two variants, A and B, which are the control and treatment in the controlled experiment. It is a form of statistical hypothesis testing with two variants leading to the technical term, Two-sample hypothesis testing, used in the field of statistics. Other terms used for this method include bucket tests and split testing but these terms have a wider applicability to more than two variants. In online settings, such as web design (especially user experience design), the goal is to identify changes to web pages that increase or maximize an outcome of interest (e.g., click-through rate for a banner advertisement). Formally the current web page is associated with the null hypothesis."
+
+The feature toggle pattern allows to choose between one variant or another based on a custom strategy. The target is to measure the transformation rate to estimate its business added value. Monitoring capabilities are mandatory. FF4J saved any access to the feature out-of-the-box. Those statistics are available any time in the EventRepository, check monitoring part for more information.
+
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-abtesting.png" style="height:200px"/>
 
 
 
