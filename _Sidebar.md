@@ -1,7 +1,7 @@
-1. [Feature Toggle](wiki)
- * [Definition](wiki#definitions)
- * [Use Cases](wiki#use-cases)
-* [Getting Started]()
+1. [Feature Toggle]()
+ * [Definition](#definitions)
+ * [Use Cases](#use-cases)
+* [Getting Started](Getting-Started)
  * 5 min tutorial
  * Access Samples
 * [Core Concepts]()
