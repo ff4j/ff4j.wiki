@@ -1,6 +1,6 @@
-1. [Feature Toggle](Introduction-to-FeatureToggle)
- * Definition
- * Use Cases
+1. [Feature Toggle](wiki)
+ * [Definition](wiki#definitions)
+ * [Use Cases](wiki#use-cases)
 * [Getting Started]()
  * 5 min tutorial
  * Access Samples
