@@ -2,9 +2,9 @@
  * [Definition](#definitions)
  * [Use Cases](#use-cases)
 * [Getting Started](Getting-Started)
- * 5 min tutorial
- * Access Samples
-* [Core Concepts]()
+ * [5 min tutorial](Getting-Started#5-minutes-tutorial)
+ * [Access Samples](Getting-Started#codes-samples)
+* [Core Concepts](Core-Concepts)
  * Features
  * FeatureStore
  * PropertyStore
