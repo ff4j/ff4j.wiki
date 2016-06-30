@@ -10,12 +10,6 @@ Audit
 ## Caching
 Caching
 
-## TagLib
-Taglib
-
-## Thymeleaf
-Thymeleaf
-
 ## Spring integration
 Spring integration
 
