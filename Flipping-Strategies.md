@@ -8,7 +8,7 @@ The evaluate() method expects a FlippingExecutionContext which hold parameters a
 
 There is a bunch of strategies provided out-of-the-box but to understand the concept we propose to create our own. In this sample we will toggle feature if, and only if the request is made during office time let's say 09:00 to 18:00.
 
-## Implement your own  strategy
+## Implement your own strategy
 
 There is no extra dependency required to implement strategy. The interface `FlippingStrategy` is in the `ff4j-core`module. Create the following class strategy class. Note that it inherit from AbstractFlipStrategy, it's not mandatory but provide a bunch of helpers.
 
@@ -188,7 +188,172 @@ public class OverridingStrategyTest {
 }
 ```
 
-## Expression Language
+## BlackListStrategy
+definition, sample
+
+## WhiteListStrategy
+
+The purpose of this strategy is to enable a feature for a limited list of servers. The feature will be available only if the hostname of hosting server is in the white list. The attribute to set up is serverHostName but it'not required. If not provided ff4j will ask the JVM for the current hostname (through theInetAddress) The values are separated by a comma, there are no spaces between values.
+
+•  Here a sample XML file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<features>
+ <feature uid="onlyOnPRODServers" enable="true" description="some desccheck hostname">
+  <flipstrategy class="org.ff4j.strategy.ServerFilterStrategy" >
+    <param name="grantedServers">srvprd01,srvprd02,srvprd03</param>
+  </flipstrategy>
+ </feature>
+</features>
+```
+
+•  And the related unit test :
+
+```java
+public class ServerListStrategyTest {
+  // initialize ff4j
+  FF4j ff4j = new FF4j("ff4j-strategy-serverfilter.xml");
+  
+  @Test
+  public void testServerFilter() throws UnknownHostException {
+    // Given
+    assertTrue(ff4j.exist("onlyOnPRODServers"));
+    assertTrue(ff4j.getFeature("onlyOnPRODServers").isEnable());
+    
+    // When invalid host provided, Then unavailable
+    FlippingExecutionContext fex = new FlippingExecutionContext();
+    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "invalid");
+    assertFalse(ff4j.check("onlyOnPRODServers", fex));
+    
+    // When correct hostname... OK 
+    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "srvprd01");
+    assertTrue(ff4j.check("onlyOnPRODServers", fex));
+    
+    // When no host provided, Then try to identified by itself but not SECURE
+    System.out.println("Trying..." + InetAddress.getLocalHost().getHostName() + " against white list");
+    // my laptop hostname is not in the whitelist 
+    assertFalse(ff4j.check("onlyOnPRODServers"));
+  }
+}
+```
+
+## ClientFilterStrategy
+
+The purpose of this strategy is to enable a feature for a limited list of clients. Each client must present
+
+its 'hostname' in the context. If the hostname is in the white list, it's ok. The attribute to set up is clientHostName. The values are separated by a comma, there are no spaces between values.
+
+•  Here a sample XML file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<features>
+  <feature uid="pingCluster" enable="true" description="limit client hosts">
+   <flipstrategy class="org.ff4j.strategy.ClientFilterStrategy" >
+     <param name="grantedClients">127.0.0.1,srvprd01,srvprd02</param>
+  </flipstrategy>
+ </feature>
+</features>
+```
+
+•  And the related unit test :
+
+```java
+public class ClientListStrategyTest {
+  // initialize ff4j
+  FF4j ff4j = new FF4j("ff4j-strategy-clientfilter.xml");
+  
+  @Test
+  public void testClientFilter() {
+    // Given
+    assertTrue(ff4j.exist("pingCluster"));
+    assertTrue(ff4j.getFeature("pingCluster").isEnable());
+    // When no host provided, Then error
+    try {
+      assertFalse(ff4j.check("pingCluster"));
+      fail(); // error as parameter not present in execution context
+     } catch (IllegalArgumentException iae) {
+      assertTrue(iae.getMessage().contains(ClientFilterStrategy.CLIENT_HOSTNAME)); 
+     }
+
+    // When invalid host provided, Then unavailable
+    FlippingExecutionContext fex = new FlippingExecutionContext();
+    fex.addValue(ClientFilterStrategy.CLIENT_HOSTNAME, "invalid"); 
+    assertFalse(ff4j.check("pingCluster", fex));
+
+    // When correct hostname... OK 
+    fex.addValue(ClientFilterStrategy.CLIENT_HOSTNAME, "srvprd01");
+    assertTrue(ff4j.check("pingCluster", fex));
+  }
+}
+```
+
+## DarkLaunchStrategy
+definition, sample
+
+## PonderationStrategy
+definition, sample
+
+## ServerFilterStrategy
+definition, sample
+
+## OfficeHourStrategy
+definition, sample
+
+## ReleaseDateFlipStrategy
+
+The purpose of this strategy is the made a feature available from a fixed date (like a releaseDate). Before the defined date, the feature is always false and after it's true. The format to set up the date is YYYY-MM-dd-HH:mm
+
+•  Here a sample XML file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<features>
+ <feature uid="PAST" enable="true" description="Always true as in the past">
+  <flipstrategy class="org.ff4j.strategy.ReleaseDateFlipStrategy" >
+   <param name="releaseDate" value="2013-07-14-14:00" />
+  </flipstrategy>
+ </feature> 
+ <feature uid="FUTURE" enable="true" description="Always false as in the (far) future">
+  <flipstrategy class="org.ff4j.strategy.ReleaseDateFlipStrategy" >
+   <param name="releaseDate" value="3013-07-14-14:00" />
+  </flipstrategy>
+ </feature>
+</features>
+```
+
+•  And the related unit test :
+
+```java
+public class ReleaseDateFlipStrategyTest  {
+  // initialize ff4j
+  FF4j ff4j = new FF4j("ff4j-strategy-releasedate.xml");
+
+  @Test
+  public void testReleaseDateStrategy() throws ParseException {
+    // Given 
+    assertTrue(ff4j.exist("PAST"));
+    Feature fPast = ff4j.getFeature("PAST");
+    ReleaseDateFlipStrategy rdsPast = (ReleaseDateFlipStrategy) fPast.getFlippingStrategy();
+    assertTrue(new Date().after(rdsPast.getReleaseDate()));
+    // Then
+    assertTrue(ff4j.check("PAST"));
+    // Given
+    assertTrue(ff4j.exist("FUTURE"));
+    
+    Feature fFuture = ff4j.getFeature("FUTURE");
+    ReleaseDateFlipStrategy rdsFuture = (ReleaseDateFlipStrategy) fFuture.getFlippingStrategy(); 
+    Assert.assertTrue(new Date().before(rdsFuture.getReleaseDate()));
+    // Then
+    assertFalse(ff4j.check("FUTURE"));
+  }
+}
+```
+
+## ExpressionFlipStrategy
 
 The idea behind this strategy is to evaluate a boolean expression by combining several feature with moore algebra. AND, OR, NOT and brackets are available. This way you can define features depending of status of other.
 
@@ -265,158 +430,7 @@ public class ExpressionStrategyTest {
  }
 }
 ```
-
-## ReleaseDate
-
-The purpose of this strategy is the made a feature available from a fixed date (like a releaseDate). Before the defined date, the feature is always false and after it's true. The format to set up the date is YYYY-MM-dd-HH:mm
-
-•  Here a sample XML file :
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<features>
- <feature uid="PAST" enable="true" description="Always true as in the past">
-  <flipstrategy class="org.ff4j.strategy.ReleaseDateFlipStrategy" >
-   <param name="releaseDate" value="2013-07-14-14:00" />
-  </flipstrategy>
- </feature> 
- <feature uid="FUTURE" enable="true" description="Always false as in the (far) future">
-  <flipstrategy class="org.ff4j.strategy.ReleaseDateFlipStrategy" >
-   <param name="releaseDate" value="3013-07-14-14:00" />
-  </flipstrategy>
- </feature>
-</features>
-```
-
-•  And the related unit test :
-
-```java
-public class ReleaseDateFlipStrategyTest  {
-  // initialize ff4j
-  FF4j ff4j = new FF4j("ff4j-strategy-releasedate.xml");
-
-  @Test
-  public void testReleaseDateStrategy() throws ParseException {
-    // Given 
-    assertTrue(ff4j.exist("PAST"));
-    Feature fPast = ff4j.getFeature("PAST");
-    ReleaseDateFlipStrategy rdsPast = (ReleaseDateFlipStrategy) fPast.getFlippingStrategy();
-    assertTrue(new Date().after(rdsPast.getReleaseDate()));
-    // Then
-    assertTrue(ff4j.check("PAST"));
-    // Given
-    assertTrue(ff4j.exist("FUTURE"));
-    
-    Feature fFuture = ff4j.getFeature("FUTURE");
-    ReleaseDateFlipStrategy rdsFuture = (ReleaseDateFlipStrategy) fFuture.getFlippingStrategy(); 
-    Assert.assertTrue(new Date().before(rdsFuture.getReleaseDate()));
-    // Then
-    assertFalse(ff4j.check("FUTURE"));
-  }
-}
-```
-
-## ClientList Strategy
-
-The purpose of this strategy is to enable a feature for a limited list of clients. Each client must present
-
-its 'hostname' in the context. If the hostname is in the white list, it's ok. The attribute to set up is clientHostName. The values are separated by a comma, there are no spaces between values.
-
-•  Here a sample XML file :
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE configuration>
-<features>
-  <feature uid="pingCluster" enable="true" description="limit client hosts">
-   <flipstrategy class="org.ff4j.strategy.ClientFilterStrategy" >
-     <param name="grantedClients">127.0.0.1,srvprd01,srvprd02</param>
-  </flipstrategy>
- </feature>
-</features>
-```
-
-•  And the related unit test :
-
-```java
-public class ClientListStrategyTest {
-  // initialize ff4j
-  FF4j ff4j = new FF4j("ff4j-strategy-clientfilter.xml");
-  
-  @Test
-  public void testClientFilter() {
-    // Given
-    assertTrue(ff4j.exist("pingCluster"));
-    assertTrue(ff4j.getFeature("pingCluster").isEnable());
-    // When no host provided, Then error
-    try {
-      assertFalse(ff4j.check("pingCluster"));
-      fail(); // error as parameter not present in execution context
-     } catch (IllegalArgumentException iae) {
-      assertTrue(iae.getMessage().contains(ClientFilterStrategy.CLIENT_HOSTNAME)); 
-     }
-
-    // When invalid host provided, Then unavailable
-    FlippingExecutionContext fex = new FlippingExecutionContext();
-    fex.addValue(ClientFilterStrategy.CLIENT_HOSTNAME, "invalid"); 
-    assertFalse(ff4j.check("pingCluster", fex));
-
-    // When correct hostname... OK 
-    fex.addValue(ClientFilterStrategy.CLIENT_HOSTNAME, "srvprd01");
-    assertTrue(ff4j.check("pingCluster", fex));
-  }
-}
-```
-
-## ServerFilterList Strategy
-
-The purpose of this strategy is to enable a feature for a limited list of servers. The feature will be available only if the hostname of hosting server is in the white list. The attribute to set up is serverHostName but it'not required. If not provided ff4j will ask the JVM for the current hostname (through theInetAddress) The values are separated by a comma, there are no spaces between values.
-
-•  Here a sample XML file :
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE configuration>
-<features>
- <feature uid="onlyOnPRODServers" enable="true" description="some desccheck hostname">
-  <flipstrategy class="org.ff4j.strategy.ServerFilterStrategy" >
-    <param name="grantedServers">srvprd01,srvprd02,srvprd03</param>
-  </flipstrategy>
- </feature>
-</features>
-```
-
-•  And the related unit test :
-
-```java
-public class ServerListStrategyTest {
-  // initialize ff4j
-  FF4j ff4j = new FF4j("ff4j-strategy-serverfilter.xml");
-  
-  @Test
-  public void testServerFilter() throws UnknownHostException {
-    // Given
-    assertTrue(ff4j.exist("onlyOnPRODServers"));
-    assertTrue(ff4j.getFeature("onlyOnPRODServers").isEnable());
-    
-    // When invalid host provided, Then unavailable
-    FlippingExecutionContext fex = new FlippingExecutionContext();
-    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "invalid");
-    assertFalse(ff4j.check("onlyOnPRODServers", fex));
-    
-    // When correct hostname... OK 
-    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "srvprd01");
-    assertTrue(ff4j.check("onlyOnPRODServers", fex));
-    
-    // When no host provided, Then try to identified by itself but not SECURE
-    System.out.println("Trying..." + InetAddress.getLocalHost().getHostName() + " against white list");
-    // my laptop hostname is not in the whitelist 
-    assertFalse(ff4j.check("onlyOnPRODServers"));
-  }
-}
-```
-
-## Ponderation
+## PonderationFlipStrategy
 
 The purpose of this strategy is to enable a feature for a percentage of requests. It could be useful in Dark Launch zero downtime deployment pattern for instance. It expected a parameter weight but if not provided is set up to its default value 0.5
 
@@ -486,30 +500,3 @@ public class PonderationFlippingStrategyTest {
  }
 }
 ```
-
-## BlackListStrategy
-definition, sample
-
-## WhiteListStrategy
-definition, sample
-
-## ClientFilterStrategy
-definition, sample
-
-## DarkLaunchStrategy
-definition, sample
-
-## PonderationStrategy
-definition, sample
-
-## ServerFilterStrategy
-definition, sample
-
-## OfficeHourStrategy
-definition, sample
-
-## ReleaseDateFlipStrategy
-definition, sample
-
-## ExpressionFlipStrategy
-definition, sample
