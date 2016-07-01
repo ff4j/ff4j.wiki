@@ -1,8 +1,190 @@
 ## Feature Groups
-features groups
+
+Features can be gathered as group. It is then possible to toggle the whole group. This capability can be useful for instance, if you want to group all the "user stories" of sprint in the same release.
+
+•  Let's create a new XML fileff4j-group.xml to illustrate
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<features>
+ <!-- Sample Feature Group -->
+ <feature-group name="release-2.3">
+    <feature uid="users-story1" enable="false" /> 
+    <feature uid="users-story2" enable="false" />
+ </feature-group>
+
+ <feature uid="featA" enable="true" /> 
+ <feature uid="featB" enable="false" />
+</features>
+```
+
+•  Here is a sample utilisation of groups.
+
+```java
+@Test
+public void myGroupTest() {
+ FF4j ff4j = new FF4j("ff4j-groups.xml");
+
+ // Check features loaded
+ assertEquals(4, ff4j.getFeatures().size());
+ assertTrue(ff4j.exist("featA")); 
+ assertTrue(ff4j.exist("users-story1"));   
+ assertTrue(ff4j.getStore().existGroup("release-2.3")); 
+ System.out.println("Features loaded OK");
+ 
+ // Given 
+ assertFalse(ff4j.check("users-story1")); 
+ assertFalse(ff4j.check("users-story2"));
+ // When 
+ ff4j.enableGroup("release-2.3");
+ // Then 
+ assertTrue(ff4j.check("users-story1")); 
+ assertTrue(ff4j.check("users-story2"));
+}
+```
+•  You can also access to all operation dynamically through the FeatureStore
+
+```java
+@Test
+public void workWithGroupTest() {
+  // Given
+  FF4j ff4j = new FF4j("ff4j-groups.xml");
+  assertTrue(ff4j.exist("featA"));
+  // When 
+  ff4j.getStore().addToGroup("featA", "new-group");
+  // Then
+  assertTrue(ff4j.getStore().existGroup("new-group"));
+  assertTrue(ff4j.getStore().readAllGroups().contains("new-group"));
+  Map<String, Feature> myGroup = ff4j.getStore().readGroup("new-group");
+  assertTrue(myGroup.containsKey("featA"));
+
+  // A feature can be in a single group 
+  // Here changing => deleting the last element of a group => deleting the group 
+  ff4j.getStore().addToGroup("featA", "group2");
+  assertFalse(ff4j.getStore().existGroup("new-group"));
+}
+```
 
 ## Aspect Oriented Programming
-AOP
+
+### Overview
+
+From the beginning of this guide, we use intrusive tests statements within source code to perform flipping like in :
+
+```java
+if (ff4j.check("featA")) {
+ // new code 
+} else {
+ // legacy 
+}
+```
+
+This approach is quite intrusive into source code. You can nested different feature toggles at you may consider to clean often your code and remove obsolete features. A good alternative is to rely on Dependency Injection, also called Inversion of control (ioc) to choose the correct implementation of the service at runtime.
+
+Ff4j provide the @Flip annotation to perform flipping on methods using AOP proxies. At runtime, the target service is proxified by the ff4j component which choose an implementation instead of another using feature status (enable/disable). It leverage on Spring AOP Framework.
+
+### Illustrate with example
+
+In the following chapter, we modify the project created in getting started to illustrate flipping through aop
+
+•  Add the dependency to ff4j-aop in your project
+
+```xml
+<dependency>
+  <groupId>org.ff4j</groupId>
+  <artifactId>ff4j-aop</artifactId>
+  <version>${ff4j.version}</version>
+</dependency>
+```
+
+•  Define a sample interface with the annotation :
+
+```java
+public interface GreetingService {
+ @Flip(name="language-french", alterBean="greeting.french")
+ String sayHello(String name);
+}
+```
+•  Define a first implementation, to tell hello in english
+
+```java
+@Component("greeting.english")
+public class GreetingServiceEnglishImpl implements GreetingService {
+ 
+ public String sayHello(String name) {
+  return "Hello " + name;
+ }
+}
+```
+
+•  Define a second implementation, to tell hello in french
+
+```java 
+@Component("greeting.french")
+public class GreetingServiceFrenchImpl implements GreetingService {
+  public String sayHello(String name) {
+    return "Bonjour " + name;
+  }
+}
+```
+
+• The AOP capability leverage on Spring Framework. To enable the Autoproxy, please ensure that the package org.ff4j.aop is scanned by spring at startup. The applicationContext-aop.xml should look like : 
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context" xsi:schemaLocation="http://www.springframework.org/schema/beans
+http://www.springframework.org/schema/beans/spring-beans-3.0.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+
+<context:component-scan base-package="org.ff4j.aop, org.ff4j.sample"/>
+
+<bean id="ff4j" class="org.ff4j.FF4j" >
+ <property name="store" ref="ff4j.store.inmemory" />
+</bean>
+<bean id="ff4j.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
+ <property name="location" value="ff4j-aop.xml" />
+</bean>
+</beans>
+```
+
+• Create a dedicated ff4j.xml file with the feature name language-french let's say `ff4j-demo-aop.xml`
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+  <features>
+    <feature uid="language-french" enable="false" />
+  </features>
+```
+
+•  Demonstrate how does it work through a test :
+
+```java
+import junit.framework.Assert;
+import org.ff4j.FF4j; 
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired; 
+import org.springframework.beans.factory.annotation.Qualifier; 
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration("classpath:*applicationContext-aop.xml")
+public class FeatureFlippingThoughAopTest {
+
+ @Autowired
+ private FF4j ff4j;
+
+ @Autowired
+ @Qualifier("greeting.english")
+ private GreetingService greeting;
+
+ @Test
+ public void testAOP() {
+  Assert.assertTrue(greeting.sayHello("CLU").startsWith("Hello"));
+  ff4j.enable("language-french");
+  Assert.assertTrue(greeting.sayHello("CLU").startsWith("Bonjour"));
+  } 
+}
+```
 
 ## Audit & Monitoring
 Audit
