@@ -86,5 +86,223 @@ public void readFeatureNotFoundAutoCreate() {
 
 ## Permissions and Security
 
+### Overview
+
+You may have to enable a feature only for a subset of your users. They are belong to a dedicated group or get a dedicated profile. With the Canary Realease pattern for instance, the feature could be activated only for beta-tester.
+
+ff4j does not provideany users/groups definition system but, instead, leverage on existing one like Spring Security or Apache Chiro. A set of permissions is defined for each feature but the permissions must already exists in the external security provider. Permissions will be checked if, and only if, the feature is enabled.
+
+[DIAGRAM]
+
+### AuthorizationManager
+
+This is the class where ff4j evaluates users permissions against granted list at feature level. An implementation is available out-of-the-box to work with Spring security framework. There are 2 methods to implements. The first one is retrieving current user profiles (to be tested against features ACL), and the second will return a union of all permissions avaiable within the sysem. It's used in administration console to display permissions avec an editable list.
+
+[DIAGRAM]
+
+### Sample code
+
+In this sample we will create a custom implementatino of AuthorizationManager which keep the list of permissions in Memory.
+
+• There is no new extra required dependency to implement the AuthorizationManager is in the ff4j-core.jar file. Here is a sample implementation. 
+
+```java
+public class CustomAuthorizationManager implements AuthorizationsManager {
+  public static ThreadLocal<String> currentUserThreadLocal = new ThreadLocal<String>();
+  private static final Map<String, Set<String>> permissions = new HashMap<String, Set<String>>();
+  
+  static {
+    permissions.put("userA", new HashSet<String>(Arrays.asList("user", "admin", "beta")));
+    permissions.put("userB", new HashSet<String>(Arrays.asList("user")));
+    permissions.put("userC", new HashSet<String>(Arrays.asList("user", "beta")));
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getCurrentUserPermissions() { 
+    String currentUser = currentUserThreadLocal.get();
+    return permissions.containsKey(currentUser) ? permissions.get(currentUser) : new HashSet<String>();
+  }
+  
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> listAllPermissions() {
+    Set<String> allPermissions = new HashSet<String>();
+    for (Set<String> subPersmission : permissions.values()) {
+      allPermissions.addAll(subPersmission);
+    }
+    return allPermissions;
+  }
+}
+```
+
+• Create a `ff4j.xml` file with dedicated roles. A user will be able to use the sayHello feature it's enabled and if he has the permission admin. In the same way a user can use sayGoodBye if, and only if, he has the beta OR the user permission. 
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<features>
+
+ <feature uid="sayHello" description="my first feature" enable="true">
+ <security>
+  <role name="admin" />
+ </security>
+</feature>
+
+<feature uid="sayGoodBye" description="null" enable="true">
+ <security>
+  <role name="beta" />
+  <role name="user" />
+ </security>
+</feature>
+
+</features>
+```
+
+•  Here is the unit test to illustrate :
+
+```java
+@Test
+public void sampleSecurityTest() {
+
+ // Create FF4J
+ FF4j ff4j = new FF4j("ff4j-security.xml");
+
+ // Add the Authorization Manager Filter
+ AuthorizationsManager authManager = new CustomAuthorizationManager();
+ ff4j.setAuthorizationsManager(authManager);
+
+ // Given : Feature exist and enable 
+ assertTrue(ff4j.exist("sayHello"));
+ assertTrue(ff4j.getFeature("sayHello").isEnable());
+
+ // Unknow user does not have any permission => check is false
+ CustomAuthorizationManager.currentUserThreadLocal.set("unknown-user");  
+ System.out.println(authManager.getCurrentUserPermissions());
+ assertFalse(ff4j.check("sayHello"));
+
+ // userB exist bit he has not role Admin
+ CustomAuthorizationManager.currentUserThreadLocal.set("userB");
+ System.out.println(authManager.getCurrentUserPermissions());
+ assertFalse(ff4j.check("sayHello"));
+
+ // userA is admin
+ CustomAuthorizationManager.currentUserThreadLocal.set("userA");
+ System.out.println(authManager.getCurrentUserPermissions());
+ assertTrue(ff4j.check("sayHello"));
+}
+```
+
+### Working with Spring Security
+
+Even if creating a custom AuthorizationManager is possible, you may want to use a well defined security framework such as Spring Security. The support of the framework is provided out-of-the-box
+
+• Add the following dependency to your pom.xml file.
+
+```xml
+<dependency>
+ <groupId>org.ff4j</groupId>
+ <artifactId>ff4j-aop</artifactId>
+ <version>${ff4j.version}</version>
+</dependency>
+```
+
+• Define a spring security UserDetails implementation with the following applicationContext-security.xml file. 
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context" xsi:schemaLocation="http://www.springframework.org/schema/beans
+http://www.springframework.org/schema/beans/spring-beans-3.0.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+
+ <bean id="ff4j" class="org.ff4j.FF4j" >
+   <property name="store"	ref="ff4j.store.inmemory" />
+   <property name="authorizationsManager" ref="ff4j.authorizationManager.spring" />
+ </bean>
+
+ <bean id="ff4j.store.inmemory" class="org.ff4j.store.InMemoryFeatureStore" >
+  <property name="location" value="ff4j-security.xml" />
+ </bean>
+
+ <bean id="ff4j.authorizationManager.spring" class="org.ff4j.security.SpringSecurityAuthorisationManager">
+ </bean>
+
+</beans>
+```
+
+•  The ff4j-security.xml file has not changed from last sample
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration> <features>
+<feature uid="sayHello" description="my first feature" enable="true">
+ <security>
+  <role name="admin" />
+ </security>
+</feature>
+
+<feature uid="sayGoodBye" description="null" enable="true">
+ <security>
+  <role name="beta" /> <role name="user" />
+ </security>
+</feature>
+
+</features>
+```
+
+• Create the following test. It instanciates a spring security context and authenticate a 'userA' with the permission 'beta'. 
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(locations = {"classpath:*applicationContext-security.xml"})
+public class SampleSpringSecurityTest {
+
+ @Autowired
+ private FF4j ff4j;
+
+ /** Security context. */
+ private SecurityContext securityCtx;
+
+ @Before
+ public void setUp() throws Exception {
+  securityCtx = SecurityContextHolder.getContext();
+  
+  // UserA got the roles : beta, user, admin
+  List<GrantedAuthority> listOfRoles = new ArrayList<GrantedAuthority>();
+  listOfRoles.add(new SimpleGrantedAuthority("beta"));
+  User userA = new User("userA", "passwdA", listOfRoles);
+  String userName = userA.getUsername();
+  String passwd = userA.getPassword();
+  UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(userName, passwd, listOfRoles);
+  token.setDetails(userA);
+  
+  // Create a security context with
+  SecurityContext context = new SecurityContextImpl(); context.setAuthentication(token);
+  SecurityContextHolder.setContext(context);
+ }
+
+ @Test
+ public void testIsAuthenticatedAndAuthorized() {
+  // Given userA is authenticated in Spring
+  Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+  Assert.assertTrue(auth.isAuthenticated());
+   
+  // UserA has not expected role 'admin' 
+  assertTrue(ff4j.exist("sayHello"));
+  assertTrue(ff4j.getFeature("sayHello").isEnable());
+  assertTrue(ff4j.getFeature("sayHello").getPermissions().contains("admin"));
+  assertFalse(ff4j.check("sayHello"));
+  
+  // UserA has expected role 'beta' 
+  assertTrue(ff4j.exist("sayGoodBye"));
+  assertTrue(ff4j.getFeature("sayGoodBye").isEnable());
+  assertTrue(ff4j.getFeature("sayGoodBye").getPermissions().contains("beta"));
+  assertTrue(ff4j.check("sayGoodBye"));
+ }
+
+ @After
+ public void tearDown() {
+   SecurityContextHolder.setContext(securityCtx);
+ }
+}
+
 ## Flipping Strategy
 
