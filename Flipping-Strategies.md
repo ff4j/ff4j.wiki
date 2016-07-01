@@ -192,52 +192,7 @@ public class OverridingStrategyTest {
 definition, sample
 
 ## WhiteListStrategy
-
-The purpose of this strategy is to enable a feature for a limited list of servers. The feature will be available only if the hostname of hosting server is in the white list. The attribute to set up is serverHostName but it'not required. If not provided ff4j will ask the JVM for the current hostname (through theInetAddress) The values are separated by a comma, there are no spaces between values.
-
-•  Here a sample XML file :
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE configuration>
-<features>
- <feature uid="onlyOnPRODServers" enable="true" description="some desccheck hostname">
-  <flipstrategy class="org.ff4j.strategy.ServerFilterStrategy" >
-    <param name="grantedServers">srvprd01,srvprd02,srvprd03</param>
-  </flipstrategy>
- </feature>
-</features>
-```
-
-•  And the related unit test :
-
-```java
-public class ServerListStrategyTest {
-  // initialize ff4j
-  FF4j ff4j = new FF4j("ff4j-strategy-serverfilter.xml");
-  
-  @Test
-  public void testServerFilter() throws UnknownHostException {
-    // Given
-    assertTrue(ff4j.exist("onlyOnPRODServers"));
-    assertTrue(ff4j.getFeature("onlyOnPRODServers").isEnable());
-    
-    // When invalid host provided, Then unavailable
-    FlippingExecutionContext fex = new FlippingExecutionContext();
-    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "invalid");
-    assertFalse(ff4j.check("onlyOnPRODServers", fex));
-    
-    // When correct hostname... OK 
-    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "srvprd01");
-    assertTrue(ff4j.check("onlyOnPRODServers", fex));
-    
-    // When no host provided, Then try to identified by itself but not SECURE
-    System.out.println("Trying..." + InetAddress.getLocalHost().getHostName() + " against white list");
-    // my laptop hostname is not in the whitelist 
-    assertFalse(ff4j.check("onlyOnPRODServers"));
-  }
-}
-```
+definition, sample
 
 ## ClientFilterStrategy
 
@@ -295,10 +250,125 @@ public class ClientListStrategyTest {
 definition, sample
 
 ## PonderationStrategy
-definition, sample
+
+## PonderationFlipStrategy
+
+The purpose of this strategy is to enable a feature for a percentage of requests. It could be useful in Dark Launch zero downtime deployment pattern for instance. It expected a parameter weight but if not provided is set up to its default value 0.5
+
+•  Here a sample XML file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<features>
+
+ <!-- Ponderation to 0 -->
+ <feature uid="pond_0" enable="true" description="some desc"> 
+  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
+   <param name="weight" value="0" />
+  </flipstrategy>
+ </feature>
+
+ <!-- Ponderation to 1 -->
+ <feature uid="pond_1" enable="true" description="some desc" >
+  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
+   <param name="weight" value="1" />
+  </flipstrategy>
+ </feature>
+
+ <feature uid="pond_06" enable="true" description="some desc"> 
+  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
+   <param name="weight" value="0.6" />
+  </flipstrategy>
+ </feature>
+
+ <feature uid="pondDefault" enable="true" description="some desc"> 
+  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" />
+ </feature>
+
+</features>
+```
+
+•  And the related unit test :
+
+```java
+public class PonderationFlippingStrategyTest {
+  // initialize ff4j
+  FF4j ff4j = new FF4j("ff4j-strategy-ponderation.xml");
+
+  @Test
+  public void testPonderation() {
+    // Given : weight = 0 
+    assertTrue(ff4j.exist("pond_0"));
+    // Then => always false 
+    assertFalse(ff4j.check("pond_0"));
+    // Given : weight = 100%
+    assertTrue(ff4j.exist("pond_1"));
+    // Then => Always true
+    assertTrue(ff4j.check("pond_1"));
+    // Given : weight = 60% 
+    assertTrue(ff4j.exist("pond_06"));
+    // When : Try 1 million times double success = 0.0;
+    for (int i = 0; i < 1000000; i++) { 
+      if (ff4j.check("pond_06")) {
+       success++;
+      } 
+    }
+   // Then, percentage ok with great precision
+   double resultPercent = success / 1000000;
+   assertTrue(resultPercent < (0.6 + 0.001));
+   assertTrue(resultPercent > (0.6 - 0.001));
+ }
+}
+```
 
 ## ServerFilterStrategy
-definition, sample
+
+The purpose of this strategy is to enable a feature for a limited list of servers. The feature will be available only if the hostname of hosting server is in the white list. The attribute to set up is serverHostName but it'not required. If not provided ff4j will ask the JVM for the current hostname (through theInetAddress) The values are separated by a comma, there are no spaces between values.
+
+•  Here a sample XML file :
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<features>
+ <feature uid="onlyOnPRODServers" enable="true" description="some desccheck hostname">
+  <flipstrategy class="org.ff4j.strategy.ServerFilterStrategy" >
+    <param name="grantedServers">srvprd01,srvprd02,srvprd03</param>
+  </flipstrategy>
+ </feature>
+</features>
+```
+
+•  And the related unit test :
+
+```java
+public class ServerListStrategyTest {
+  // initialize ff4j
+  FF4j ff4j = new FF4j("ff4j-strategy-serverfilter.xml");
+  
+  @Test
+  public void testServerFilter() throws UnknownHostException {
+    // Given
+    assertTrue(ff4j.exist("onlyOnPRODServers"));
+    assertTrue(ff4j.getFeature("onlyOnPRODServers").isEnable());
+    
+    // When invalid host provided, Then unavailable
+    FlippingExecutionContext fex = new FlippingExecutionContext();
+    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "invalid");
+    assertFalse(ff4j.check("onlyOnPRODServers", fex));
+    
+    // When correct hostname... OK 
+    fex.addValue(ServerFilterStrategy.SERVER_HOSTNAME, "srvprd01");
+    assertTrue(ff4j.check("onlyOnPRODServers", fex));
+    
+    // When no host provided, Then try to identified by itself but not SECURE
+    System.out.println("Trying..." + InetAddress.getLocalHost().getHostName() + " against white list");
+    // my laptop hostname is not in the whitelist 
+    assertFalse(ff4j.check("onlyOnPRODServers"));
+  }
+}
+```
 
 ## OfficeHourStrategy
 definition, sample
@@ -427,76 +497,6 @@ public class ExpressionStrategyTest {
   assertTrue(ff4j.check("F"));
   // D = (A AND B) OR NOT(B) OR NOT(C) = (true & true) or false or false 
   assertTrue(ff4j.check("D"));
- }
-}
-```
-## PonderationFlipStrategy
-
-The purpose of this strategy is to enable a feature for a percentage of requests. It could be useful in Dark Launch zero downtime deployment pattern for instance. It expected a parameter weight but if not provided is set up to its default value 0.5
-
-•  Here a sample XML file :
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE configuration>
-<features>
-
- <!-- Ponderation to 0 -->
- <feature uid="pond_0" enable="true" description="some desc"> 
-  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
-   <param name="weight" value="0" />
-  </flipstrategy>
- </feature>
-
- <!-- Ponderation to 1 -->
- <feature uid="pond_1" enable="true" description="some desc" >
-  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
-   <param name="weight" value="1" />
-  </flipstrategy>
- </feature>
-
- <feature uid="pond_06" enable="true" description="some desc"> 
-  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" >
-   <param name="weight" value="0.6" />
-  </flipstrategy>
- </feature>
-
- <feature uid="pondDefault" enable="true" description="some desc"> 
-  <flipstrategy class="org.ff4j.strategy.PonderationStrategy" />
- </feature>
-
-</features>
-```
-
-•  And the related unit test :
-
-```java
-public class PonderationFlippingStrategyTest {
-  // initialize ff4j
-  FF4j ff4j = new FF4j("ff4j-strategy-ponderation.xml");
-
-  @Test
-  public void testPonderation() {
-    // Given : weight = 0 
-    assertTrue(ff4j.exist("pond_0"));
-    // Then => always false 
-    assertFalse(ff4j.check("pond_0"));
-    // Given : weight = 100%
-    assertTrue(ff4j.exist("pond_1"));
-    // Then => Always true
-    assertTrue(ff4j.check("pond_1"));
-    // Given : weight = 60% 
-    assertTrue(ff4j.exist("pond_06"));
-    // When : Try 1 million times double success = 0.0;
-    for (int i = 0; i < 1000000; i++) { 
-      if (ff4j.check("pond_06")) {
-       success++;
-      } 
-    }
-   // Then, percentage ok with great precision
-   double resultPercent = success / 1000000;
-   assertTrue(resultPercent < (0.6 + 0.001));
-   assertTrue(resultPercent > (0.6 - 0.001));
  }
 }
 ```
