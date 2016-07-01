@@ -29,6 +29,23 @@ f5.setFlippingStrategy(new ReleaseDateFlipStrategy(nextReleaseDate.getTime()));
 ## FeatureStore
 The [featureStore](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java) is the persistent unit to store the features with their attributes and status. It proposes a set of CRUD operations to work with features but also groups of feature or permissions on features. As detailed in further cahpters, different implementations will persist the data in different location such as relational database (rdbms, jdbc) , NoSQl databases (mongodb, redis), InMemory and even others.
 
+FeatureStore is the persistent unit whare are saved the features with their attributes and status. It proposes a set of CRUD operations to work with features but also, groups of features, and, permissions on features.
+
+The FeatureStore is only an interface and several implementations are available for different kind of storage middleware. All examples in this guide have been written using the simplest yet less powerful store the default InMemeoryStore relying on XML, with other stores any modifications perform on features are kept.
+
+#### Objectives
+
+There are multiple purposed of the store :
+• It allows to enable or disable features AT RUNTIME. 
+
+• It allows to PERSIST status of features even when restarting applications (except for InMemoryStore/ XML stores). 
+
+• It allows to synchronized status of features between DIFFERENT APPLICATIONS (except for InMemoryStore/XML stores) 
+
+#### Architecture Patterns
+
+An "embedded" or "in memory" FeatureStore has 2 main drawbacks. The modifications performed at runtime are lost when restarting, you cannot be consistent in a cluster with several nodes. Yet it's the most fast. You must consider your production environment requirements to make good choices.
+ 
 ## PropertyStore
 
 
