@@ -303,6 +303,18 @@ public class SampleSpringSecurityTest {
    SecurityContextHolder.setContext(securityCtx);
  }
 }
+```
 
 ## Flipping Strategy
 
+As introduced in the first chapter, the behavior of a feature can be enslaved with your custom implementation and rules. With ff4j, once the feature is enabled AND current authenticated user is granted, a test is performed to evaluate the value of FlippingStrategy.
+ 
+[DIAGRAM]
+
+The class is set up with a map of "initial parameters" and the init(..) method must be implemented. The getter of those parameters must also be implemented (for serialization purposes) and obviously the test is performed within evaluate(...) method. 
+
+[DIAGRAM]
+
+The evaluate() method expects a FlippingExecutionContext which hold parameters as key/ value pairs and provides to you the feature name and a reference to the feature store.
+
+To see samples and all implementations check [here](Flipping-Strategies).
