@@ -251,8 +251,6 @@ definition, sample
 
 ## PonderationStrategy
 
-## PonderationFlipStrategy
-
 The purpose of this strategy is to enable a feature for a percentage of requests. It could be useful in Dark Launch zero downtime deployment pattern for instance. It expected a parameter weight but if not provided is set up to its default value 0.5
 
 •  Here a sample XML file :
