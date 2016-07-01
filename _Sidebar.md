@@ -41,6 +41,7 @@
  * [WhiteList](Flipping-Strategies#whiteliststrategy)
  * [ClientFilter](Flipping-Strategies#clientfilterstrategy)
  * [DarkLaunch](Flipping-Strategies#darklaunchstrategy)
+ * [Ponderation](Flipping-Strategies#ponderationstrategy)
  * [ServerFilter](Flipping-Strategies#serverfilterstrategy)
  * [OfficeHour](Flipping-Strategies#OfficeHour)
  * [ReleaseDate](Flipping-Strategies#ReleaseDate)
