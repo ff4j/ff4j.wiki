@@ -2,7 +2,7 @@
 
 The [Feature](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
 
-`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [Permissions](#permissions-and-security)), a `FlippingStrategy` (see [FlippingStrategy](#Flipping-Strategy)) but also the capacity to add your own attributes through `customProperties`.
+`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [`Permissions`](#permissions-and-security)), a flipping strategy (see [`FlippingStrategy`](#Flipping-Strategy)) but also the capacity to add your own attributes through `customProperties`.
 
 ```java
 // Simplest declaration
@@ -17,18 +17,22 @@ permission.add("BETA-TESTER");
 permission.add("VIP");
 Feature f3 = new Feature("f3", false, "sample description", "GROUP_1", permission);
         
-// Custom property
+// Custom properties
 Feature f4 = new Feature("f4");
-f4.setEnable(false);
-f4.getPermissions().add("BETA");
 f4.addProperty(new PropertyString("p1", "v1"));
+f4.addProperty(new PropertyDouble("pie", Math.PI));
+f4.addProperty(new PropertyInt("myAge", 12));
 
 // Flipping Strategy
 Feature f5 = new Feature("f5");
 Calendar nextReleaseDate = Calendar.getInstance();
+nextReleaseDate.set(Calendar.MONTH, Calendar.SEPTEMBER);
 nextReleaseDate.set(Calendar.DAY_OF_MONTH, 1);
-// [..] feature will
 f5.setFlippingStrategy(new ReleaseDateFlipStrategy(nextReleaseDate.getTime()));
+Feature f6 = new Feature("f6");
+f6.setFlippingStrategy(new DarkLaunchStrategy(0.2d));        
+Feature f7 = new Feature("f7");
+f7.setFlippingStrategy(new WhiteListStrategy("localhost"));
 ```
 
 ## FeatureStore
