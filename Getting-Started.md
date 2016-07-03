@@ -4,8 +4,9 @@ We will create a working project from scratch, download the result [here].
 
 * Create a simple web project with maven web archetype. _(skip this first step if you already have a java project)_. Web project is not required but it is a way to illustrate the web console.
 ```
-mvn archetype:generate -DarchetypeArtifactId=maven-archetype-webapp \
-	               -Dversion=1.0 -DartifactId=hello-ff4j -DgroupId=org.ff4j.hello
+mvn archetype:generate -Dversion=1.0 \
+                       -DarchetypeArtifactId=maven-archetype-webapp \
+	                   -DartifactId=hello-ff4j -DgroupId=org.ff4j.hello
 ```
 
 * Import the project in your favorite IDE, open the `pom.xml` file and add the following dependencies.
@@ -14,7 +15,7 @@ mvn archetype:generate -DarchetypeArtifactId=maven-archetype-webapp \
 <dependency>
  <groupId>org.ff4j</groupId>
  <artifactId>ff4j-core</artifactId>
- <version>${ff4j.version}</version>
+ <version>1.5</version>
 </dependency>
  
 <dependency>
@@ -28,12 +29,14 @@ mvn archetype:generate -DarchetypeArtifactId=maven-archetype-webapp \
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
-<features xmlns="http://ff4j.org/schema" 
-     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-     xsi:schemaLocation="http://ff4j.org/schema http://ff4j.org/schema/ff4j-1.2.0.xsd">
- 
+<ff4j xmlns="http://www.ff4j.org/schema/ff4j" 
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.ff4j.org/schema/ff4j http://ff4j.org/schema/ff4j-1.4.0.xsd">
+	
+ <features>
+  	
   <!-- Will be "ON" if enable is set as true -->
-  <feature uid="hello" enable="true"  description="This is my firts feature" />
+  <feature uid="hello" enable="true"  description="This is my first feature" />
  
   <!-- Will be "ON" only if :
    (1) Enable is set as true
@@ -64,7 +67,7 @@ mvn archetype:generate -DarchetypeArtifactId=maven-archetype-webapp \
 </features>    
 ```
 
-In the src/test/java, create the package org.ff4j.hello with the following JUNIT class. We put several use cases to give you an overview. As I use to say, a piece of code is much clear than a long paragraph.
+* In the folder `src/test/java`, create the package `org.ff4j.hello` with the following Junit class. As a piece of code is clearer than a long paragraph, check the tests and understand the behaviour.
 
 ```java
 package org.ff4j.hello;
@@ -148,18 +151,20 @@ public class HelloTest {
 }
 ```
 
-**Web Console**
-<br/>In production you probably won't toggle Off your features programmatically (maybe to implement a circuit breaker), instead you will toggle features through web console.
 
-<br/>FF4J provided 2 consoles : one is embedded as a servlet, the other is a full-stack application (operating with remote components through REST API). Here we will demonstrate the usage of the embedded. Add the following dependencies to your pom.xml file.
+**Web Console**
+<br/>In production features are not toggled programmatically (except to implement the circuit breaker pattern), instead, you will use the web console.
+
+* Add the `ff4j-web` dependencies in your `pom.xml` file
 ```xml
 <dependency>
  <groupId>org.ff4j</groupId>
  <artifactId>ff4j-web</artifactId>
- <version>1.3.0</version>
+ <version>1.5</version>
 </dependency>
 ```
-The, add the following statement within <build> tag. The purpose here is to execute our web application on jetty container using the proper maven plugin. We also add src/test/resource to jetty classpath, where we created the ff4j.xml file.
+
+* Again in `pom.xml` file, add the following within `<build>` tag to define and setup the maven jetty plugin. It adds the `src/test/resource` to jetty classpath in which we created the `ff4j.xml` file.
 ```xml
 <plugins>
  
@@ -192,13 +197,11 @@ The, add the following statement within <build> tag. The purpose here is to exec
  </plugin>
  
 </plugins>
-`
-``
-You should be able to start your application with mvn jetty:run and access URL http://localhost:8080/hello/
+```
 
-<br/>The administration console needs to find the instance of FF4j to operate features. You have to define a class implementing org.ff4j.web.api.FF4JProvider and reference it when declaring the servlet.
+* Start the application with `mvn jetty:run` and access URL `http://localhost:8080/hello/`, now stop the jetty server
 
-<br/>Create a class MyFF4JProvider in src/main/java in the package of your choice with the following source code. Note that the single expected method is getFF4j()
+* The console needs to find an instance of `FF4j` class to administrate features. We will implement the `FF4JProvider` interface in a dedicated class and reference it as init param of the servlet. Create the following class `src/main/java`.
 
 ```java
 package org.ff4j.hello;
@@ -219,9 +222,9 @@ public class MyFF4jProvider implements FF4JProvider {
 }
 ```
 
-Note : If your are working with any dependency injection framework like Spring Framework you will probably inject ff4j as a bean it, but, here, we want to avoid any dependency.
+Note : _If your are working with any dependency injection framework like Spring Framework you will probably inject ff4j as a bean, but, here, we want to avoid any dependency._
 
-Update your web.xml file and declare the servlet like the following :
+* Now update your `web.xml` file and declare the servlet like the following :
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns="http://java.sun.com/xml/ns/javaee"
@@ -254,13 +257,13 @@ Update your web.xml file and declare the servlet like the following :
  </web-app>
 ```
 
-You should be able access administration console `http://localhost:8080/hello/ff4j-console`
+* Start again jetty (`mvn jetty:run`) you should be able access administration console `http://localhost:8080/hello/ff4j-console`
 
-Every operation performed through this console are performed in-memory. At next restart, the state will be lost. To avoid this behavior you will need to change the FeatureStore and choose among JDBC, MongoDB or Redis.
+Every operation through this console are performed in-memory. At next restart, the modified state will be lost. To avoid this behavior you will need to change the FeatureStore and choose among JDBC, MongoDB, Neo4j, Redis, any JSR 107 implementation.
 
 ## Codes Samples
 
-You now have a *basic* working sample but `FF4J` provides quite a lot a features (have a look on the table of content on the right). Most of programmer like to understand frameworks through code samples and tests. As a consequence here I would like to give you a list of [sample codes](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples).
+You have now a working sample but the framework `FF4J` provides a lot of features (have a look on the table of content). You will fine below few more samples to understand those features more deeply.
 
 | Link  | Description |
 | ------------- | ------------- |
@@ -269,4 +272,4 @@ You now have a *basic* working sample but `FF4J` provides quite a lot a features
 | X  | [Web API](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web-api)|
 | X  | [Web](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web) (console, taglibs) |
 
-*Note that FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)*
+Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
