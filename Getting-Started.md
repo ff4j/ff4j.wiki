@@ -199,7 +199,7 @@ public class HelloTest {
 </plugins>
 ```
 
-* Start the application with `mvn jetty:run` and access URL `http://localhost:8080/hello/`, now stop the jetty server
+* Start the application with `mvn jetty:run` and access URL [`http://localhost:8080/hello/`](http://localhost:8080/hello/), now stop the jetty server
 
 * The console needs to find an instance of `FF4j` class to administrate features. We will implement the `FF4JProvider` interface in a dedicated class and reference it as init param of the servlet. Create the following class `src/main/java`.
 
@@ -257,7 +257,7 @@ Note : _If your are working with any dependency injection framework like Spring 
  </web-app>
 ```
 
-* Start again jetty (`mvn jetty:run`) you should be able access administration console `http://localhost:8080/hello/ff4j-console`
+* Start again jetty (`mvn jetty:run`) you should be able access administration console [`http://localhost:8080/hello/ff4j-console`](http://localhost:8080/hello/ff4j-console)
 
 Every operation through this console are performed in-memory. At next restart, the modified state will be lost. To avoid this behavior you will need to change the FeatureStore and choose among JDBC, MongoDB, Neo4j, Redis, any JSR 107 implementation.
 
@@ -270,6 +270,6 @@ You have now a working sample but the framework `FF4J` provides a lot of feature
 | X  | [5 min tutorial](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/hello-ff4j)    |
 | X  | [Spring Boot](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-springboot) |
 | X  | [Web API](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web-api)|
-| X  | [Web](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web) (console, taglibs) |
+| X  | [Web](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web) |
 
 Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
