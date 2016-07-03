@@ -40,17 +40,18 @@ The purpose of the Continuous Delivery is to allow releasing as often as require
 <tr>
 <td>
 <b>Feature Branching</b>
-<br/>First, you can create branches in the source control system for each new feature. As releases are performed from the trunk, features under development in branches are ignored. When a feature is 'production-ready', the related branch is merged to the trunk to become part of the solution. 
-This operation may become very complex if several releases have been performed since the initial 'fork' of the branch. Source codes can indeed be very different and leads to a lot of conflicts.
+<br/>The principle is to create branches within SCM for each new feature. As releases are performed from the trunk, features under development are ignored. When a feature is 'production-ready', the related branch is merged to the trunk and becomes part of the solution. 
+<br/>
+<br/>This operation may becomes complex. If several releases have been performed since the initial _fork_ of the feature branch, the source codes may be very different which leads to a lot of conflicts to resolve.
 </td>
 <td width="400px">
-<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-scm-feature-branching.png" style="width:400px"/>
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-scm-feature-branching.png" />
 </td>
 </tr>
 <tr>
 <td>
 <br/><b>Trunk-based developement</b>
-<br/>You can also keep on developing in the trunk. The immediate consequence is that incomplete or non-working (yet compiling) code will be embedded into next release and pushed to production. To avoid any problem, the relevant source code is wrapped in an always-false predicate. The value of the condition is defined through configuration. When the code is ready, the condition is set to true to start executing.
+<br/>The principle is to keep on developing only in the trunk. The immediate consequence is that incomplete or non-working source code will be embedded into next release. To avoid any problem, the relevant source code is wrapped in an always-false predicate. As the value of the predicate is defined through configuration, when the code is ready, the relevant flag is set to true.
 </td>
 <td width="400px">
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-scm-feature-toggle.png" 
@@ -60,7 +61,7 @@ This operation may become very complex if several releases have been performed s
 #### Zero Downtime deployment 
 
 **Blue/Green Deployments**
-<br/>Blue/Green Deployment describes a way to realize "hot deployments" in distributed architectured where applications are deployed on several nodes of a cluster. To deploy the application you work one node after the other. You remove the node from the cluster (to avoid new incoming request), you stop it, you deploy the new version, restart the node and finally put back the node in the cluster. This way there are no downtime, there is always an active node to accept incoming requests. Yes, but if you have more than 2 nodes there will be a lack of consistency between nodes. Indeed when deploying from node 3, the first and second nodes will have the new versions but not this others. This deployment mode does not cope with major modifications like database model evolutions. Feature Toggle can be an answer. Use the same behaviour as described but deliver you components with new features toggled off. Only when all nodes are updated, toggle the features for all nodes at once. Bonus trick : if the new version does not work, toggle OFF the features to avoid any rollback. Feature Toggle is a solution to maintain consistency between nodes when delivering in distributed system.
+<br/>It describes a way to perform "hot deployments" within distributed and multi-nodes architectures. To deploy the application you work one node after the other. You remove the node from the cluster (to avoid new incoming request), you stop it, you deploy the new version, restart the node and finally put back the node in the cluster. This way there are no downtime, there is always an active node to accept incoming requests. Yes, but if you have more than 2 nodes there will be a lack of consistency between nodes. Indeed when deploying from node 3, the first and second nodes will have the new versions but not this others. This deployment mode does not cope with major modifications like database model evolutions. Feature Toggle can be an answer. Use the same behaviour as described but deliver you components with new features toggled off. Only when all nodes are updated, toggle the features for all nodes at once. Bonus trick : if the new version does not work, toggle OFF the features to avoid any rollback. Feature Toggle is a solution to maintain consistency between nodes when delivering in distributed system.
 
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/fig-01-zdd-bluegreen-deployment.png" style="height:200px"/>
 
