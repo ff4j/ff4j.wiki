@@ -1,6 +1,6 @@
 ## Feature
 
-The [Feature](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
+The [`Feature`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
 
 `FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [`Permissions`](#permissions-and-security)), a flipping strategy (see [`FlippingStrategy`](#Flipping-Strategy)) but also the capacity to add your own attributes through `customProperties`.
 
@@ -36,24 +36,24 @@ f7.setFlippingStrategy(new WhiteListStrategy("localhost"));
 ```
 
 ## FeatureStore
-The [featureStore](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java) is the persistent unit to store the features with their attributes and status. It proposes a set of CRUD operations to work with features but also groups of feature or permissions on features. As detailed in further cahpters, different implementations will persist the data in different location such as relational database (rdbms, jdbc) , NoSQl databases (mongodb, redis), InMemory and even others.
+The [`FeatureStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java) is the persistent unit to store the features with their attributes and status. It proposes a set of CRUD operations to administrate features but also groups of features and permissions of features. They are a dozen implementations for different technologies as detailed [here](Flipping-Strategies).
 
-FeatureStore is the persistent unit whare are saved the features with their attributes and status. It proposes a set of CRUD operations to work with features but also, groups of features, and, permissions on features.
+```java
+InMemoryFeatureStore fStore = new InMemoryFeatureStore();
+fStore.create(f5);
+fStore.exist("f1");
+fStore.enable("f1");
 
-The FeatureStore is only an interface and several implementations are available for different kind of storage middleware. All examples in this guide have been written using the simplest yet less powerful store the default InMemeoryStore relying on XML, with other stores any modifications perform on features are kept.
+// Operation on permissions
+fStore.grantRoleOnFeature("f1","BETA");
 
-#### Objectives
+// Operation on groups  
+fStore.addToGroup("f1", "g1");      
+fStore.enableGroup("g1");
+Map < String, Feature > groupG1 = fStore.readGroup("g1");
 
-There are multiple purposed of the store :
-• It allows to enable or disable features AT RUNTIME. 
-
-• It allows to PERSIST status of features even when restarting applications (except for InMemoryStore/ XML stores). 
-
-• It allows to synchronized status of features between DIFFERENT APPLICATIONS (except for InMemoryStore/XML stores) 
-
-#### Architecture Patterns
-
-An "embedded" or "in memory" FeatureStore has 2 main drawbacks. The modifications performed at runtime are lost when restarting, you cannot be consistent in a cluster with several nodes. Yet it's the most fast. You must consider your production environment requirements to make good choices.
+Map < String, Feature > mapOfFeatures = fStore.readAll();
+```
  
 ## PropertyStore
 
