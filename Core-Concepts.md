@@ -40,11 +40,12 @@ The [`FeatureStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main
 
 ```java
 InMemoryFeatureStore fStore = new InMemoryFeatureStore();
+// Operations on features
 fStore.create(f5);
 fStore.exist("f1");
 fStore.enable("f1");
 
-// Operation on permissions
+// Operations on permissions
 fStore.grantRoleOnFeature("f1","BETA");
 
 // Operation on groups  
@@ -52,11 +53,38 @@ fStore.addToGroup("f1", "g1");
 fStore.enableGroup("g1");
 Map < String, Feature > groupG1 = fStore.readGroup("g1");
 
+// Real all informations
 Map < String, Feature > mapOfFeatures = fStore.readAll();
 ```
+
+## Property
  
+A [`Property`]() is an entity representing any kind of value or configuration. It has a unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There are also a couple of other attributes like a small description and an optional set of valid values.
+
+```java
+
+// Sample String property
+PropertyString targetEnv = new PropertyString("targetEnv", "DEV");
+
+
+
+
+// Specialization of String
+Set < String > fixedValues = new HashSet<String>();
+fixedValues.add("North");
+fixedValues.add("South");
+fixedValues.add("East");
+fixedValues.add("West");
+PropertyString cardinalPoint = new PropertyString("myDirection", "East", fixedValues);
+```
+
+You can create your own
+```java
+```
+
 ## PropertyStore
 
+The [`PropertyStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java)
 
 ## FF4J
 This is the **main** class of the framework. In most of cases (except configuration) it should be enough to do everything. There are a few methods in this class but the most import is `check` which evaluate the state of features.
