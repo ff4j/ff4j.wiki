@@ -1,18 +1,20 @@
 ## 5 minutes tutorial
 
-We will create a sample from scratch, skip first steps if you already have a working project. First, create a simple web project with dedicated maven archetype. We could have chosen a basic archetype but we could like to show you the web console. 
+We will create a working project from scratch, download the result [here].
+
+* Create a simple web project with maven web archetype. _(skip this first step if you already have a java project)_. Web project is not required but it is a way to illustrate the web console.
 ```
 mvn archetype:generate -DarchetypeArtifactId=maven-archetype-webapp \
 	               -Dversion=1.0 -DartifactId=hello-ff4j -DgroupId=org.ff4j.hello
 ```
 
-Import the project in your favorite IDE, open your `pom.xml` file and add the following dependencies. JUNIT should already be provided but with a quite old version.
+* Import the project in your favorite IDE, open the `pom.xml` file and add the following dependencies.
 
 ```xml
 <dependency>
  <groupId>org.ff4j</groupId>
  <artifactId>ff4j-core</artifactId>
- <version>1.3.0</version>
+ <version>${ff4j.version}</version>
 </dependency>
  
 <dependency>
@@ -22,7 +24,7 @@ Import the project in your favorite IDE, open your `pom.xml` file and add the fo
  <version>4.11</version>
 </dependency>	  
 ```
-If required, the maven project folders (src/main/java, src/test/java....). In the folder src/test/resources, create the following ff4j.xml file. We should have put you a single feature but let's illustrate immediately some great capabilities.
+* Create the following `ff4j.xml` file.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
