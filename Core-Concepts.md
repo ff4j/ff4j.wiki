@@ -1,24 +1,29 @@
 ## Feature
 
-In an application, the [feature](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. It's identified by a unique identifier (uid). As the feature toggle pattern purpose is to enable and disable at runtime you could expect features to expose a state true/false.
+The [Feature](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
 
-In *`FF4J`* we also add a short description, an optional groupName (to toggle a whole group in a single operation), an optional access control list mechanism (see #Permissions), and the capacity to add your own attributes through customProperties and a `FlippingStrategy` to implement your own tests to evaluate toggle to ON/OFF (see [FlippingStrategy](#Flipping-Strategy))
+`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [Permissions](#permissions-and-security)), a `FlippingStrategy` (see [FlippingStrategy](#Flipping-Strategy)) but also the capacity to add your own attributes through `customProperties`.
 
 ```java
+// Simplest declaration
 Feature f1 = new Feature("f1");
 
+// Declare with description and initial state
 Feature f2 = new Feature("f2", false, "sample description");
         
+// Illustrate ACL & Group
 Set < String > permission = new HashSet<String>();
 permission.add("BETA-TESTER");
 permission.add("VIP");
 Feature f3 = new Feature("f3", false, "sample description", "GROUP_1", permission);
         
+// Custom property
 Feature f4 = new Feature("f4");
 f4.setEnable(false);
 f4.getPermissions().add("BETA");
 f4.addProperty(new PropertyString("p1", "v1"));
 
+// Flipping Strategy
 Feature f5 = new Feature("f5");
 Calendar nextReleaseDate = Calendar.getInstance();
 nextReleaseDate.set(Calendar.DAY_OF_MONTH, 1);
