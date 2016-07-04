@@ -145,7 +145,93 @@ ff4j.deleteProperty("p1");
 
 ## FF4J
 
-This is the **main** class of the framework. In most of cases (except configuration) **it should be enough to do everything.** It's build on top of the implementation for EventRepositoru, FeatureStore, PropertyStore, and AuthorizationManager.
+The `FF4j` framework is designed for you to use the class ’org.ff4j.FF4j’ only. Nevertheless seing what happens behind the scene is mandatory to understand all the implemented capabilites.
+
+#### Logical Architecture
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/architecture.png" />
+</p>
+
+**’FeatureStore’** and **’PropertyStore’** are the interfaces to perform CRUD operations on Feature and Properties respectively. There are several implementations of those 2 interfaces depending on the storage technology you will use (in memory, database, cache, nosql...). It's possible to store features in a technology and properties in another.
+
+**’EventRepository’** is an interface to save and perform searches on monitoring events. There are several implementations also available for this interface. To ensure better performance, writing monitoring events is done asynchronously. The ’EventPublisher’ push events into a blocking queue where dedicated threads will invoke the
+'save()' method of 'EventRepository' and persist events.
+
+If the flag ’audit’ is set to true in the ff4j class, the stores are wrapped with proxies  ’FeatureStoreAuditProxy’ for features and ’PropertyStoreAuditProxy’ for properties. Each operation will raise an ’Event’ to be published to ’EventRepository’ through the ’EventPublisher’. The check operation of ’FF4j’ is also wrapped in order to track feature
+usage.
+
+’’’java
+// Publish feature usage to repository
+private void publishCheck(String uid, boolean checked) {
+   if (isEnableAudit()) {
+     getEventPublisher().publish(new EventBuilder(this)
+                                      .feature(uid)
+                                      .action(checked ? ACTION_CHECK_OK : ACTION_CHECK_OFF)
+                                      .build());
+   }
+}
+
+// PropertyStoreAuditProxy : Publish create operation to repository
+public  < T > void createProperty(Property<T> prop) {
+	long start = System.nanoTime();
+    target.createProperty(prop);
+    ff4j.getEventPublisher().publish(new EventBuilder(ff4j)
+                    .action(ACTION_CREATE)
+                    .property(prop.getName())
+                    .value(prop.asString())
+                    .duration(System.nanoTime() - start)
+                    .build());
+}
+’’’
+
+**FF4jCacheProxy** is meant to be use with slow storage technology (database, http-client..). It will wrap the stores to implement a cache-aside mechanism : Features and Properties are persisted into cache technology to limit overhead
+of fetching values each time . This proxy rely on a ’FF4JCacheManager’. There are several implementations of this cache as well. To ensure consistency between multiple nodes of a cluster it's recommanded to use 
+a distributed cache provider like ’Terracotta’, ’HazelCast’ or ’Redis’ (even if ’eh-cache’ is available).
+
+’’’java
+public Feature read(String featureUid) {
+	Feature fp = getCacheManager().getFeature(featureUid);
+    // not in cache but may has been created from now
+    if (null == fp) {
+    	fp = getTargetFeatureStore().read(featureUid);
+        getCacheManager().putFeature(fp);
+    }
+    return fp;
+}
+
+public void delete(String featureId) {
+	// Access target store
+    getTargetFeatureStore().delete(featureId);
+    // even is not present, evict won't failed
+    getCacheManager().evictFeature(featureId);
+}
+’’’
+
+**[’AuthorizationsManager’]() handle permissions on ’Features’. As detailed [here] each ’Feature’ may define a set
+of roles and only people with at least one of this roles could use the Feature. The ’FF4J’ framework do not create
+or check role but it rely on dedicated technology like ’Spring Security’ or ’Apache Chiro’.
+
+’’’java
+public boolean isAllowed(Feature featureName) {
+    // No authorization manager, returning always true
+    if (getAuthorizationsManager() == null) {
+    	return true;
+    }
+    // if no permissions, the feature is public
+    if (featureName.getPermissions().isEmpty()) {
+    	return true;
+    }
+    Set<String> userRoles = getAuthorizationsManager().getCurrentUserPermissions();
+    for (String expectedRole : featureName.getPermissions()) {
+        if (userRoles.contains(expectedRole)) {
+            return true;
+        }
+    }
+    return false;
+}
+’’’
+
 
 
  The most important method is `check(...)` which evaluate the state of a feature.
