@@ -143,11 +143,9 @@ ff4j.getProperty("p1");
 ff4j.deleteProperty("p1");
 ```
 
-## FF4J
+## FF4J Architecture Overview
 
 The `FF4j` framework is designed for you to use the class ’org.ff4j.FF4j’ only. Nevertheless seing what happens behind the scene is mandatory to understand all the implemented capabilites.
-
-#### Logical Architecture
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/architecture.png" />
@@ -229,18 +227,61 @@ public boolean isAllowed(Feature featureName) {
 }
 ```
 
-#### Usage
+## FF4J Usage
 
-The most important method is `check(...)` which evaluate the state of a feature.
+#### Init
+
+To work with `FF4j` you have to define the `org.ff4j.FF4j` bean and initialize stores.
+* If a proxy is not explicitely declared it won't be enabled (Cache, Audit)
+* If stores are not explicitely defined, `ff4j` will use in-memory implementations (features, properties, events)
+
+Fortunately they is a constructor to import Feature and Properties into In-Memory test. Here is the basic usage:
 
 ```java
-// Init from XML file (and then handle states in Memory)
 FF4j ff4j = new FF4j("ff4j.xml");
-if (ff4j.check("foo")) {
-  // Executed only if the feature with unique identifer 'foo' is toggled on.
+```
+
+It can be more advanced like below. Most of the time, this bean will be initialized through Inversion of Control with Spring for instance.
+
+```java
+// Default constructor
+FF4j ff4j = new FF4j();
+        
+// Initialized stores with JDBC
+BasicDataSource dbcpDataSource = new BasicDataSource();
+dbcpDataSource.setDriverClassName("org.hsqldb.jdbcDriver");
+dbcpDataSource.setUsername("sa");
+dbcpDataSource.setPassword("");
+dbcpDataSource.setUrl("jdbc:hsqldb:mem:.");
+
+ff4j.setFeatureStore(new JdbcFeatureStore(dbcpDataSource));
+ff4j.setPropertiesStore(new JdbcPropertyStore(dbcpDataSource));
+ff4j.setEventRepository(new JdbcEventRepository(dbcpDataSource));
+                
+// Enable Audit Proxy
+ff4j.audit();
+        
+// Enable Cache Proxy
+ff4j.cache(new InMemoryCacheManager());
+        
+// Explicite import
+XmlConfig xmlConfig = ff4j.parseXmlConfig("ff4j.xml");
+ff4j.getFeatureStore().importFeatures(xmlConfig.getFeatures().values());
+ff4j.getPropertiesStore().importProperties(xmlConfig.getProperties().values());
+```
+
+#### Default Usage
+
+Once the bean `FF4J` is created you will use the method `check()` to test if a feature is toggle ON or not
+
+```java
+FF4j ff4j = new FF4j("ff4j.xml");
+if (ff4j.check("foo") {
+ // do something
 }
 ```
-In the previous sample features are loaded from an `xml` configuration file and persist in memory, this is the default store implementation. In some case you would be able to create features from scratch and not rely on xml file (for unit testing mainly). You can do it with the following (builder pattern) :
+
+#### Autocreate mode
 
 ```java
 @Test
