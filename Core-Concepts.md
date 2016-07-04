@@ -59,28 +59,62 @@ Map < String, Feature > mapOfFeatures = fStore.readAll();
 
 ## Property
  
-A [`Property`]() is an entity representing any kind of value or configuration. It has a unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There are also a couple of other attributes like a small description and an optional set of valid values.
+A [`Property`]() is an entity representing any kind of value or configuration. It has a unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There are also a couple of others attributes like a description and an optional set of valid values (’fixedValues’).
 
 ```java
-
-// Sample String property
-PropertyString targetEnv = new PropertyString("targetEnv", "DEV");
-
-
-
-
-// Specialization of String
-Set < String > fixedValues = new HashSet<String>();
-fixedValues.add("North");
-fixedValues.add("South");
-fixedValues.add("East");
-fixedValues.add("West");
-PropertyString cardinalPoint = new PropertyString("myDirection", "East", fixedValues);
+PropertyBigDecimal p01 = new PropertyBigDecimal();
+PropertyBigInteger p02 = new PropertyBigInteger("d2", new BigInteger("1"));
+PropertyBoolean    p03 = new PropertyBoolean("d2", true);
+PropertyByte       p04 = new PropertyByte("d2", "1");
+PropertyCalendar   p05 = new PropertyCalendar("d2", "2015-01-02 13:00");
+PropertyDate       p06 = new PropertyDate("d2", "2015-01-02 13:00:00");
+PropertyDouble     p07 = new PropertyDouble("d2", 1.2);
+PropertyFloat      p08 = new PropertyFloat("d2", 1.1F);
+PropertyInt 	   p09 = new PropertyInt("d2", 1);
+PropertyLogLevel   p10 = new PropertyLogLevel("DEBUG");
+PropertyLong       p11 = new PropertyLong("d2", 1L);
+PropertyShort      p12 = new PropertyShort("d2", new Short("1"));
+PropertyString     p13 = new PropertyString("p1");
 ```
 
-You can create your own
+A `Property` implementation for each Java Raw Type is proposed (`PropertyString`, `PropertyDouble`,`PropertyInt`, `PropertyClass`, `PropertyFloat`, `PropertyBigInteger`) and it's easy to create customs like this :
+
 ```java
+import org.ff4j.property.Property;
+import org.ff4j.test.property.CardinalPoint.Point;
+
+public class CardinalPoint extends Property<Point> {
+
+    private static final long serialVersionUID = 1792311055570779010L;
+
+    public static enum Point {NORTH, SOUTH, EAST, WEST};
+    
+    public CardinalPoint(String uid, Point lvl) {
+        super(uid, lvl, Point.values());
+    }
+    
+    /** {@inheritDoc} */
+    public Point fromString(String v) { return Point.valueOf(v); } 
+    
+    public void north() { setValue(Point.NORTH); }
+    public void south() { setValue(Point.SOUTH); }  
+    public void east()  { setValue(Point.EAST);  } 
+    public void west()  { setValue(Point.WEST);  }    
+}
 ```
+
+Like for `Feature`, the property bean implements the `toJson()`.
+
+```json
+ { "name":"direction-p1",
+   "description":null,
+   "type":"org.ff4j.test.property.CardinalPoint",
+   "value":"NORTH",
+   "fixedValues":["NORTH","WEST","SOUTH","EAST"]
+ }
+```
+
+Note : _There is no JSR for properties at the moment. ’commons-configuration’ proposes a definition that has been also used within ’Archaius’. The model of ’ff4j’ is bit more broad but you can work with commons-configurations._
 
 ## PropertyStore
 
