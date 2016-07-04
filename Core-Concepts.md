@@ -59,7 +59,7 @@ Map < String, Feature > mapOfFeatures = fStore.readAll();
 
 ## Property
  
-A [`Property`]() is an entity representing any kind of value or configuration. It has a unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There are also a couple of others attributes like a description and an optional set of valid values (’fixedValues’).
+A [`Property`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/property/Property.java) is an entity representing any kind of value or configuration. It has an unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There is a `Property` implementation for each Java Raw Type as shown in the example below. There are a couple of others attributes like a description and an optional set of valid values (’fixedValues’).
 
 ```java
 PropertyBigDecimal p01 = new PropertyBigDecimal();
@@ -77,8 +77,7 @@ PropertyShort      p12 = new PropertyShort("d2", new Short("1"));
 PropertyString     p13 = new PropertyString("p1");
 ```
 
-A `Property` implementation for each Java Raw Type is proposed (`PropertyString`, `PropertyDouble`,`PropertyInt`, `PropertyClass`, `PropertyFloat`, `PropertyBigInteger`) and it's easy to create customs like this :
-
+As it uses generics, it's easy to create some customs `Property` like this : 
 ```java
 import org.ff4j.property.Property;
 import org.ff4j.test.property.CardinalPoint.Point;
@@ -103,25 +102,53 @@ public class CardinalPoint extends Property<Point> {
 }
 ```
 
-Like for `Feature`, the property bean implements the `toJson()`.
-
-```json
- { "name":"direction-p1",
-   "description":null,
-   "type":"org.ff4j.test.property.CardinalPoint",
-   "value":"NORTH",
-   "fixedValues":["NORTH","WEST","SOUTH","EAST"]
- }
-```
-
-Note : _There is no JSR for properties at the moment. ’commons-configuration’ proposes a definition that has been also used within ’Archaius’. The model of ’ff4j’ is bit more broad but you can work with commons-configurations._
+Note : _There is no JSR for properties at the moment. ’commons-configuration’ proposes a definition that has been also used within ’Archaius’. The model of ’ff4j’ is more broad but you can work with commons-configurations._
 
 ## PropertyStore
 
-The [`PropertyStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java)
+The [`PropertyStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/property/store/PropertyStore.java) 
+
+```java
+PropertyStore pStore = new InMemoryPropertyStore();
+        
+// CRUD
+pStore.existProperty("a");
+pStore.createProperty(new PropertyDate("a", new Date()));
+Property<Date> pDate = (Property<Date>) pStore.readProperty("a");
+pDate.setValue(new Date());
+pStore.updateProperty(pDate);
+pStore.deleteProperty("a");
+        
+// Several
+pStore.clear();
+pStore.readAllProperties();
+pStore.listPropertyNames();
+```
+
+In the same way as the `FeatureStore` you shouldn't have to work directly with the `PropertyStore` class, you should only use `FF4J`. Yet, to access propertyStore, you can do the following : 
+
+```java
+// Access Property Store (with all its proxy : Audit, Cache, AOP....)
+PropertyStore pStore1 = ff4j.getPropertiesStore();
+
+// Access concrete class and implementation of the property store
+PropertyStore pStore2 = ff4j.getConcretePropertyStore();
+```
+
+Please note that some functions of propertyStore are also expose to `FF4J` for syntaxique sugar :
+```java
+ff4j.getProperties();
+ff4j.createProperty(new PropertyString("p1", "v1"));
+ff4j.getProperty("p1");
+ff4j.deleteProperty("p1");
+```
 
 ## FF4J
-This is the **main** class of the framework. In most of cases (except configuration) it should be enough to do everything. There are a few methods in this class but the most import is `check` which evaluate the state of features.
+
+This is the **main** class of the framework. In most of cases (except configuration) **it should be enough to do everything.** It's build on top of the implementation for EventRepositoru, FeatureStore, PropertyStore, and AuthorizationManager.
+
+
+ The most important method is `check(...)` which evaluate the state of a feature.
 
 ```java
 // Init from XML file (and then handle states in Memory)
