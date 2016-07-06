@@ -152,6 +152,93 @@ The real sql file can be found HERE with FeatureStore, PropertyStore and EventRe
 ## JCache
 JSR107...
 
+## Redis
+[`FeatureStoreRedis`](https://github.com/clun/ff4j/blob/master/ff4j-store-redis/src/main/java/org/ff4j/store/FeatureStoreRedis.java), [`PropertyStoreRedis`](https://github.com/clun/ff4j/blob/master/ff4j-store-redis/src/main/java/org/ff4j/store/PropertyStoreRedis.java), [`EventRepositoryRedis`](https://github.com/clun/ff4j/blob/master/ff4j-store-redis/src/main/java/org/ff4j/store/EventRepositoryRedis.java) and [`FeatureCacheProviderRedis`]() of the module `ff4j-store-redis` store informations in the (awesome) noSql Key-value database REDIS. The connectivity to Redis rely on the [Jedis](https://github.com/xetorthio/jedis) library. You can implement a direct connection (not threadsafe) or use pooled connections. It's possible to connect to a Redis 'Sentinel' to handle clustering.
+
+Keys are prefixed with `FF4J_` to avoid any collision with existing data. There is no TTL for stores, keys remain forever.
+
+* Define the `RedisConnection` depending of the topology of your redis server :
+
+```java
+//  Will use default value for REDIS (localhost/6379 @{@link `redis.clients.jedis.Protocol`})
+new RedisConnection();
+        
+// enforce host and port
+new RedisConnection("localhost", 6379);
+        
+// if password is enabled in redis
+new RedisConnection("localhost", 6379, "requiredPassword");
+        
+// Defined your own pool with all capabilities of {@link redis.clients.jedis.JedisPool}
+new RedisConnection(new JedisPool("localhost", 6379));
+        
+// Use the sentinel through specialized JedisPool {@link redis.clients.jedis.JedisSentinelPool}
+new RedisConnection(new JedisSentinelPool("localhost", Util.set("master", "slave1")));
+```
+
+* Initialize the store you will need (features, properties or event) :
+
+```java
+// Initialization of FF4J
+FF4j ff4j = new FF4j();
+ff4j.setFeatureStore(new FeatureStoreRedis(redisConnection));
+ff4j.setPropertiesStore(new PropertyStoreRedis(redisConnection));
+ff4j.setEventRepository(new EventRepositoryRedis(redisConnection));
+
+// Empty Store
+ff4j.getFeatureStore().clear();
+ff4j.getPropertiesStore().clear();
+
+// Work a bit with CRUD
+Feature f1 = new Feature("f1", true, "My firts feature", "Group1");
+ff4j.getFeatureStore().create(f1);
+        
+PropertyString p1 = new PropertyString("p1", "v1");
+ff4j.getPropertiesStore().createProperty(p1);
+        
+ff4j.check("f1");
+```
+
+* To illustrate the structure in Redis, here are some `redis-cli` commands:
+
+```sh
+m127.0.0.1:6379> keys FF4J*
+ 1) "FF4J_PROPERTY_p1"
+ 2) "FF4J_FEATURE_f1"
+ 3) "FF4J_EVENT_-1467803617889-9ac83532-2480-4609-9a76-5793cdb21e1a"
+ 4) "FF4J_EVENT_-1467803617833-a856c1b9-cedc-4164-815b-55bf9dc3adef"
+ 5) "FF4J_EVENT_-1467803654139-03a9cb1e-b5b3-4d9f-91dd-0ca5b2cc5a01"
+ 6) "FF4J_EVENT_-1467803654144-cc591275-a98b-4efe-ab39-4bfd0839aa1e"
+ 7) "FF4J_EVENT_-1467803617829-4487077f-680a-44ba-b0e2-43e6685dc044"
+ 8) "FF4J_EVENT_-1467803654599-83af1ce2-05f6-4264-8b53-d1541e8e036c"
+
+127.0.0.1:6379> get FF4J_FEATURE_f1
+"{\"uid\":\"f1\",\"enable\":true,\"description\":\"My firts feature\",\"group\":\"Group1\",\"permissions\":[],\"flippingStrategy\":null,\"customProperties\":{}}"
+
+127.0.0.1:6379> get FF4J_PROPERTY_p1
+"{\"name\":\"p1\",\"description\":null,\"type\":\"org.ff4j.property.PropertyString\",\"value\":\"v1\",\"fixedValues\":null}"
+
+127.0.0.1:6379> get FF4J_EVENT_-1467803654599-83af1ce2-05f6-4264-8b53-d1541e8e036c
+"{\"id\": \"83af1ce2-05f6-4264-8b53-d1541e8e036c\", \"timestamp\":1467803654599, \"hostName\": \"mbp\", \"source\": \"JAVA_API\", \"name\": \"f1\", \"type\": \"feature\", \"action\": \"checkOn\", \"duration\":0}"
+
+127.0.0.1:6379>
+```
+
+Because Redis is very fast it can also be used as cache for other stores slower. For instance, if you need to request features through http (client http store) it would be useful to use a cache to limit overheader. This is a simple way of doing it :
+
+```java
+// Definition of slow stores (http, db, ...)
+FeatureStore  fStore;
+PropertyStore pStore;
+        
+FeatureCacheProviderRedis fcr = new FeatureCacheProviderRedis(redisConnection);
+fcr.setTimeToLive(3600 * 2); // 2 hours
+FF4jCacheProxy redisCacheProxy = new FF4jCacheProxy(fStore, pStore, fcr);
+ff4j.setFeatureStore(redisCacheProxy);
+ff4j.setPropertiesStore(redisCacheProxy);
+```
+
+
 ## MongoDB
 Mongo v2 & v3
 
