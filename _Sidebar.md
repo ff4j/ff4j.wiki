@@ -30,6 +30,7 @@
  * [InMemory](Store-Technologies#inmemory)
  * [RDBMS](Store-Technologies#rdbms)
  * [JCache](Store-Technologies#jcache)
+ * [Redis](Store-Technologies#redis)
  * [MongoDB](Store-Technologies#mongodb)
  * [Neo4j](Store-Technologies#neo4j)
  * [EhCache](Store-Technologies#ehcache)
