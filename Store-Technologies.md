@@ -256,6 +256,36 @@ Using http client
 
 Archaius is a framework proposed by Netflix to handle Properties Management Configuration. It leverages on commons-configurations (for best and worst). The integration with ff4j works in 2 ways.
 
+```java
+// Initialize configuration with the FF4J configuration implementation
+FF4jConfiguration ff4jConfig = new FF4jConfiguration(new InMemoryPropertyStore("ff4j-properties.xml"));
+// Define the property Store leveraging on archiaus
+PropertyStore archaiusStore   = new PropertyStoreArchaius(ff4jConfig);
+```
+
+```java
+// Sample FF4J Store
+PropertyStore ff4jStore = new InMemoryPropertyStore("ff4j-properties.xml");
+
+// FF4Store as polling Source for Archiaus
+PolledConfigurationSource ff4jSource = new FF4jPolledConfigurationSource(ff4jStore);
+
+// Working Thread (polling from ff4j => Archaius)
+AbstractPollingScheduler scheduler = new FixedDelayPollingScheduler(0, 1000, true);
+
+// Define configuration with polling and source
+DynamicConfiguration dynConfig = new DynamicConfiguration(ff4jSource,scheduler);
+
+// You Can now use the 'dynConfig' in pure Archaius
+ConfigurationManager.install(configuration);
+```
+
+* You Can now use any 'DynamicConfiguration ' as input for FF4J as well
+```java
+PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
+```
+
+
 <p align="center">
  <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
  <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
