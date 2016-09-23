@@ -256,5 +256,10 @@ Using http client
 
 Archaius is a framework proposed by Netflix to handle Properties Management Configuration. It leverages on commons-configurations (for best and worst). The integration with ff4j works in 2 ways.
 
-
+<p align="center">
+ <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
+ <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
+ <img src="http://ff4j.org/images/wiki/uc1-commonconfs.png" style="height:100px"/>
+ <img src="http://ff4j.org/images/wiki/uc2-commonconfs.png" style="height:100px"/>
+</p>
 
