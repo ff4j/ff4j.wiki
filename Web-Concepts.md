@@ -56,7 +56,6 @@ If you use a J2E application, edit your `web.xml` file in the following way:
 
 You should be able to display something like:
 ![First Console](http://ff4j.org/wiki/console-before-1.6.png)
-
 ### Declare the servlet (@Since 1.6)
 
 ```xml
@@ -77,6 +76,12 @@ You should be able to display something like:
 ```
 You will get something like:
 ![New Console Home](http://ff4j.org/wiki/console-1.6-home.png)
+
+But with new features:
+![New Console Feature](http://ff4j.org/wiki/console-1.6-features.jpg)
+
+And new screens:
+![New Console Monitoring](http://ff4j.org/wiki/console-1.6-monitoring.png)
 
 ## TagLib
 Taglib
