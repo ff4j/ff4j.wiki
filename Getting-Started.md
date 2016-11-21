@@ -267,9 +267,9 @@ You have now a working sample but the framework `FF4J` provides a lot of feature
 
 | Link  | Description |
 | ------------- | ------------- |
-| X  | [5 min tutorial](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/hello-ff4j)    |
-| X  | [Spring Boot](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-springboot) |
-| X  | [Web API](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web-api)|
-| X  | [Web](https://github.com/clun/ff4j-extra/tree/master/ff4j-samples/ff4j-sample-web) |
+| X  | [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)    |
+| X  | [Spring Boot](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) |
+| X  | [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)|
+| X  | [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) |
 
 Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
