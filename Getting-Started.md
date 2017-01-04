@@ -53,7 +53,7 @@ mvn archetype:generate -Dversion=1.0 \
    (1) Enable is set as true
    (2) Strategy predicate is true (here current > releaseDate) -->
   <feature uid="myFutureFeature" enable="true">
-    <flipstrategy class="org.ff4j.strategy.ReleaseDateFlipStrategy" >
+    <flipstrategy class="org.ff4j.strategy.time.ReleaseDateFlipStrategy" >
       <param name="releaseDate" value="2020-07-14-14:00" />
     </flipstrategy>
   </feature>
@@ -64,7 +64,8 @@ mvn archetype:generate -Dversion=1.0 \
     <feature uid="userStory3_2" enable="false" />
   </feature-group>
  
-</features>    
+ </features>    
+</ff4j>
 ```
 
 * In the folder `src/test/java`, create the package `org.ff4j.hello` with the following Junit class. As a piece of code is clearer than a long paragraph, check the tests and understand the behaviour.
