@@ -223,7 +223,7 @@ public class MyFF4jProvider implements FF4JProvider {
 }
 ```
 
-Note : _If your are working with any dependency injection framework like Spring Framework you will probably inject ff4j as a bean, but, here, we want to avoid any dependency._
+Note : _If you are working with any dependency injection framework like Spring Framework you will probably inject ff4j as a bean, but, here, we want to avoid any dependency._
 
 * Now update your `web.xml` file and declare the servlet like the following :
 ```xml
