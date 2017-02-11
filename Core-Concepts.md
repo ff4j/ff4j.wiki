@@ -2,7 +2,7 @@
 
 The [`Feature`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
 
-`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [`Permissions`](#permissions-and-security)), a flipping strategy (see [`FlippingStrategy`](#Flipping-Strategy)) but also the capacity to add your own attributes through `customProperties`.
+`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [`Permissions`](#permissions-and-security)), a flipping strategy (see [`FlippingStrategy`](#flipping-strategy)) but also the capacity to add your own attributes through `customProperties`.
 
 ```java
 // Simplest declaration
@@ -546,14 +546,39 @@ public class SampleSpringSecurityTest {
 
 ## Flipping Strategy
 
-As introduced in the first chapter, the behavior of a feature can be enslaved with your custom implementation and rules. With ff4j, once the feature is enabled AND current authenticated user is granted, a test is performed to evaluate the value of FlippingStrategy.
- 
-[DIAGRAM]
+`FlippingStrategy` are predicates implementing custom logic to evaluate if a feature should be considered as toggled or not. They will be evaluate if, and only if, the feature is already enabled. At any case it won't change the status of the feature. They are the *Check Rules* box in the following flowchart:
 
-The class is set up with a map of "initial parameters" and the init(..) method must be implemented. The getter of those parameters must also be implemented (for serialization purposes) and obviously the test is performed within evaluate(...) method. 
+<img src="https://raw.githubusercontent.com/clun/ff4j-extra/master/ff4j-reference-guide/src/img/fig-01-businessrules-flowchart.png" style="height:100px"/>
 
-[DIAGRAM]
+Here is a sample code to understand the logic:
+```java
+public class YaFF4jTest{
 
-The evaluate() method expects a FlippingExecutionContext which hold parameters as key/ value pairs and provides to you the feature name and a reference to the feature store.
+    @Test
+    public void sampleFlippingStrategy() {
+        // Given
+        //default, in memory and empty.
+        FF4j ff4j  = new FF4j();
+        Feature f1 = new Feature("f1", true);
+        ff4j.getFeatureStore().create(f1);
+        //The feature  is enabled, no flipping strategy
+        Assert.assertTrue(ff4j.check("f1"));
+        
+        // Let's add a flipping strategy (yyyy-MM-dd-HH:mm)
+        f1.setFlippingStrategy(new ReleaseDateFlipStrategy("2027-03-01-00:00"));
+        ff4j.getFeatureStore().update(f1);
+        // Even is feature is enabledn as strategy is false...
+        Assert.assertFalse(ff4j.check("f1"));
+    }
+}
+```
+
+This class is set up with a set of initial parameters provided through `init(..)` method of with the constructor. Those initial parameters should be hold in the class as there is the `getInitParam()` method to implement.
+
+<img src="https://raw.githubusercontent.com/clun/ff4j-extra/master/ff4j-reference-guide/src/img/fig-03-flippingstrategy.png" style="height:100px"/>
+
+The `evaluate()` method expects a `FlippingExecutionContext` which hold parameters as key/value pairs and provides you the feature name and a reference to the feature store. We provide the superclass `AbstractFlipStrategy` to ease implementations.
+
+Here a full sample: [ReleaseDateFlipStrategy](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/strategy/time/ReleaseDateFlipStrategy.java)
 
 To see samples and all implementations check [here](Flipping-Strategies).
