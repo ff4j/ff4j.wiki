@@ -252,11 +252,30 @@ Using http client
 
 ## CommonsConfiguration
 
-*Note:From version 1.6.x combine CommonsConfiguration/FF4J and Archaius.*
+[source](https://commons.apache.org/proper/commons-configuration/index.html)
+The Commons Configuration software library provides a generic configuration interface which enables a Java application to read configuration data from a variety of sources. Commons Configuration provides typed access to single, and multi-valued configuration parameters as demonstrated by the following code.
 
-### Usage 1 : Use the FF4J properties as a source for Commons-configuration
-You already has set up your application to use commons configurations but feel limited as the existing `Configuration`  are limited to properties and xml files. Use the `FF4jConfiguration` to inject properties coming from other sources. [sample code](https://github.com/clun/ff4j/blob/master/ff4j-archaius/src/test/java/org/ff4j/commonsconf/CommonsConfigWithPropertyStoreTest.java)
+```java
+Double double = config.getDouble("number");
+Integer integer = config.getInteger("number");
+``` 
+
+FF4J proposes several use cases to work with commons configuration.
+
+### Use a FF4J `PropertyStore` as a source for Commons-configuration
+You already has set up your application to use commons configurations but feel limited as the existing `Configuration`  are limited to properties and xml files. Use the `FF4jConfiguration` to inject properties coming from other sources. 
+
 <img src="http://ff4j.org/archiaus/ff4j-as-source-for-commons-config.png" width="400px"/> 
+
+```java
+// sample object implementing the Configuration of commons-conf
+FF4jConfiguration ff4jConf = new FF4jConfiguration(new InMemoryPropertyStore("ff4j-properties.xml"));
+
+// Inject in existing with, for example a composite configuration
+CompositeConfiguration config = new CompositeConfiguration();
+config.setThrowExceptionOnMissing(true);
+config.addConfiguration(ff4jConf);
+```
 
 ### Usage 2 : Use Commons Config for FF4J property store
 If properties are defined in a ff4j  `PropertyStore`, they will be available in the web UI and CLI. AS a consequence you can perform CRUD operations through UI (caution some stores are read-only). [sample code](https://github.com/clun/ff4j/blob/master/ff4j-archaius/src/test/java/org/ff4j/commonsconf/PropertyStoreCommonsConfigTest.java)
