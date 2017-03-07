@@ -29,7 +29,7 @@
 * [Store Technologies](Store-Technologies)
  * [Archaius](Store-Technologies#archaius)
  * [Cassandra](Store-Technologies#cassandra)
- * [Commons-Configuration](Store-Technologies#commonsconf)
+ * [Commons-Configuration](Store-Technologies#commonsconfiguration)
  * [ElasticSearch](Store-Technologies#elastic)
  * [EhCache](Store-Technologies#ehcache)
  * [HttpClient](Store-Technologies#httpclient)
