@@ -252,8 +252,7 @@ Using http client
 
 ## CommonsConfiguration
 
-[source](https://commons.apache.org/proper/commons-configuration/index.html)
-The Commons Configuration software library provides a generic configuration interface which enables a Java application to read configuration data from a variety of sources. Commons Configuration provides typed access to single, and multi-valued configuration parameters as demonstrated by the following code.
+The [Commons Configuration](https://commons.apache.org/proper/commons-configuration/index.html) software library provides a generic configuration interface which enables a Java application to read configuration data from a variety of sources. Commons Configuration provides typed access to single, and multi-valued configuration parameters as demonstrated by the following code.
 
 ```java
 Double double = config.getDouble("number");
@@ -277,9 +276,20 @@ config.setThrowExceptionOnMissing(true);
 config.addConfiguration(ff4jConf);
 ```
 
-### Usage 2 : Use Commons Config for FF4J property store
-If properties are defined in a ff4j  `PropertyStore`, they will be available in the web UI and CLI. AS a consequence you can perform CRUD operations through UI (caution some stores are read-only). [sample code](https://github.com/clun/ff4j/blob/master/ff4j-archaius/src/test/java/org/ff4j/commonsconf/PropertyStoreCommonsConfigTest.java)
+### Use Commons Configuration as input for FF4J property store
+If properties are defined in a ff4j  `PropertyStore`, they will be available in the web UI and CLI. AS a consequence you can perform CRUD operations through UI (caution some stores are read-only). 
+
 <img src="http://ff4j.org/archiaus/commons-config-as-ff4j-source.png" width="400px"/> 
+
+```java
+// Use the commons-conf syntax to init properties
+Configuration conf = new PropertiesConfiguration("application.properties");
+
+// Init property store
+PropertyStore ff4jPropertyStore = new PropertyStoreCommonsConfig(conf);
+ff4j.setPropertiesStore(ff4jPropertyStore );
+// 
+```    
 
 ## Archaius
 
