@@ -1,4 +1,4 @@
-1. [Feature Toggle]()
+* [Feature Toggle]()
  * [Definition](#definitions)
  * [Use Cases](#use-cases) 
 * [Getting Started](Getting-Started)
