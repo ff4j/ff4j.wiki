@@ -90,4 +90,14 @@ Taglib
 Thymeleaf
 
 ## REST Api
-Web API 
+
+### Overview
+Operations to admnistrate features are available through a REST API. They can be used by Javascript or mobile applications to check feature status and toggle. The documentation is available in [Apiary](http://docs.ff4j.apiary.io/#) 
+
+### Settings
+
+- Jersey1x
+- Jersey2x
+- SpringMVC
+
+### Security
