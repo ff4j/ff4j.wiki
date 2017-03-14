@@ -1,7 +1,7 @@
 1. [Feature Toggle]()
  * [Definition](#definitions)
  * [Use Cases](#use-cases)
-2. [Getting Started](Getting-Started)
+* [Getting Started](Getting-Started)
  * [5 min tutorial](Getting-Started#5-minutes-tutorial)
  * [Access Samples](Getting-Started#codes-samples)
 * [Core Concepts](Core-Concepts)
