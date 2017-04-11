@@ -111,9 +111,9 @@ public class ImportExportXmlTest {
 }
 ```
 
-## RDBMS
+## Jdbc
 
-The first store to externalize feature is to rely on a "database", a relational database to be exact. It's accessed through the Java Database Connectivity API, JDBC.
+[`JdbcFeatureStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/store/JdbcFeatureStore.java), [`JdbcPropertyStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/property/store/JdbcPropertyStore.java), [`JdbcEventRepository`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/audit/repository/JdbcEventRepository.java) of the module `ff4j-core` store informations in any RDBMS database through JDBC communications. The connectivity to DB rely on a simple Jdbc DataSource. To use this implementation, only your target driver is required, there is no extra dependency.
 
 #### Data Model
 
@@ -146,8 +146,81 @@ CREATE TABLE FF4J_CUSTOM_PROPERTIES (
   "FEAT_UID"     VARCHAR(100) REFERENCES FF4J_FEATURES("FEAT_UID"),
   PRIMARY KEY("PROPERTY_ID", "FEAT_UID")
 );
+
+-- @PropertyStore (edit general properties)
+CREATE TABLE FF4J_PROPERTIES (
+  "PROPERTY_ID"  VARCHAR(100) NOT NULL,
+  "CLAZZ" 		 VARCHAR(255) NOT NULL,
+  "CURRENTVALUE" VARCHAR(255),
+  "FIXEDVALUES"	 VARCHAR(1000),
+  "DESCRIPTION"	 VARCHAR(1000),
+  PRIMARY KEY("PROPERTY_ID")
+);
+
+-- @see JdbcEventRepository (audit event)
+CREATE TABLE FF4J_AUDIT (
+  "EVT_UUID" 	 VARCHAR(40)  NOT NULL,
+  "EVT_TIME" 	 TIMESTAMP 	  NOT NULL,
+  "EVT_TYPE" 	 VARCHAR(30)  NOT NULL,
+  "EVT_NAME" 	 VARCHAR(30)  NOT NULL,
+  "EVT_ACTION" 	 VARCHAR(30)  NOT NULL,
+  "EVT_HOSTNAME" VARCHAR(100)  NOT NULL,
+  "EVT_SOURCE" 	 VARCHAR(30)  NOT NULL,
+  "EVT_DURATION" INTEGER,
+  "EVT_USER" 	 VARCHAR(30),
+  "EVT_VALUE" 	 VARCHAR(100),
+  "EVT_KEYS" 	 VARCHAR(255),
+  PRIMARY KEY("EVT_UUID", "EVT_TIME")
+);
+
 ```
-The real sql file can be found HERE with FeatureStore, PropertyStore and EventRepository tables.
+The sql file can be found [HERE](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/resources/schema-ddl.sql) and will be up-to-date as used in all unit tests.
+
+#### Sample Code
+
+To initialize `ff4j` with those stores please use the following and adapt with your needs.
+
+```java
+// Initialization of your DataSource
+DataSource ds = ...
+
+FF4j ff4j = new FF4j();
+ff4j.setFeatureStore(new JdbcFeatureStore(ds));
+ff4j.setPropertiesStore(new JdbcPropertyStore(ds));
+ff4j.setEventRepository(new JdbcEventRepository(ds));
+```
+
+## Spring JDBC
+
+#### Rational
+Spring, the well known framework, provides a lot of element to ease (and secure) the usage of JDBC : Transactions, Connection closes. FF4j provides an implementation of stores to work with spring-jdbc module. 
+
+#### Sample Code
+
+```java
+// Initialization of your DataSource
+DataSource ds = ...
+
+// Init the framework full in memory
+FF4j ff4j = new FF4j();
+
+// Feature States in a RDBMS
+FeatureStoreSpringJdbc featureStore= new FeatureStoreSpringJdbc();
+featureStore.setDataSource(ds);
+ff4j.setFeatureStore(featureStore);
+
+// Properties in RDBMS
+PropertyStoreSpringJdbc propertyStore= new PropertyStoreSpringJdbc();
+jdbcStore.setDataSource(ds);
+ff4j.setPropertiesStore(propertyStore);
+
+// Audit in RDBMS
+// So far the implementation with SpringJDBC is not there, leverage on default JDBC
+EventRepository auditStore = new JdbcEventRepository(ds);
+ff4j.setEventRepository(eventRepository);
+
+ff4j.audit(true);
+```
 
 ## JCache
 JSR107...
