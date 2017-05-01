@@ -311,6 +311,56 @@ ff4j.setFeatureStore(redisCacheProxy);
 ff4j.setPropertiesStore(redisCacheProxy);
 ```
 
+@since 1.6.4
+Due to the slowness of KEYS clause, a new dictionary key `FF4J_FEATURE_MAP` is provided to speed up things. To migrate to 1.6.4 you have to execute the following:
+
+#### Migration for Redis key scan from 1.3 to 1.6.4
+ 
+1. First place the lua script in the same directory with the name: redis-migration.lua
+2. Place the redis-migration.sh shell script in the same directory.
+3. Execute the script with the parameters {host} {port} for the master of Redis instance/Sentinel.
+NOTE: This operation is idempotent, since underlying structure is SET and the script ignores self map from the list
+
+#### redis-migration.lua
+
+```lua
+local keys = {};
+local featureNames = "";
+local feature = "FF4J_FEATURE_"
+local property = "FF4J_PROPERTY_"
+local cursor = "0"
+local done = false;
+
+local searchPattern = feature
+
+if ARGV[1] == property then
+	searchPattern = property
+end
+
+repeat
+    local result = redis.call("SCAN", 0, "match", searchPattern .. "*", "count", 200000)
+    cursor = result[1];
+    keys = result[2];
+    for i, key in ipairs(keys) do
+    	local featureName = key:gsub(searchPattern, "");
+		-- if this script is double run, ignore MAP!
+		if featureName ~= "MAP" then
+	        if i > 1 then 
+				featureNames = featureNames .. ",";
+			end
+	 		featureNames = featureNames .. featureName;
+	    end
+	end
+
+    if cursor == "0" then
+        done = true;
+    end
+until done
+
+return featureNames
+```
+
+
 ## MongoDB
 Mongo v2 & v3
 
