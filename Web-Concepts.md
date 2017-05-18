@@ -120,7 +120,8 @@ Thymeleaf
 ## REST Api
 
 ### Overview
-Operations to admnistrate features are available through a REST API. They can be used by Javascript or mobile applications to check feature status and toggle. The documentation is available in [Apiary](http://docs.ff4j.apiary.io/#) 
+
+Operations to admnistrate features are available through a REST API. They can be used by Javascript or mobile applications to check feature status and toggle. The documentation is available in [http://ff4j.org/rest-api](http://ff4j.org/rest-api/]
 
 ### Settings
 
