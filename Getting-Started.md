@@ -1,3 +1,24 @@
+Welcome to this getting started ! We want you to be aware of what can do FF4J *as fast as possible*. No chitchat promise.
+
+## Live Demo
+
+You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com/). Web Console and REST API can be reached through the buttons on top right of the web page. Element of the page are features to be enabled or disables.
+
+<a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/wiki/console-1.6-home.png" height="200px"/></a>
+
+## Out of the box working samples
+
+You have now a working sample but the framework `FF4J` provides a lot of features (have a look on the table of content). You will fine below few more samples to understand those features more deeply.
+
+| Link  | Description |
+| ------------- | ------------- |
+| X  | [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)    |
+| X  | [Spring Boot](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) |
+| X  | [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)|
+| X  | [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) |
+
+Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
+
 ## 5 minutes tutorial
 
 We will create a working project from scratch, download the result [here].
@@ -262,15 +283,3 @@ Note : _If you are working with any dependency injection framework like Spring F
 
 Every operation through this console are performed in-memory. At next restart, the modified state will be lost. To avoid this behavior you will need to change the FeatureStore and choose among JDBC, MongoDB, Neo4j, Redis, any JSR 107 implementation.
 
-## Codes Samples
-
-You have now a working sample but the framework `FF4J` provides a lot of features (have a look on the table of content). You will fine below few more samples to understand those features more deeply.
-
-| Link  | Description |
-| ------------- | ------------- |
-| X  | [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)    |
-| X  | [Spring Boot](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) |
-| X  | [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)|
-| X  | [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) |
-
-Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
