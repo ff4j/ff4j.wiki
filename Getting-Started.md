@@ -4,11 +4,12 @@ Welcome to this getting started ! We want you to be aware of what can do FF4J *a
 
 You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com/). Web Console and REST API can be reached through the buttons on top right of the web page. Element of the page are features to be enabled or disables.
 
+<a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/images/demo.png" height="200px"/></a>
 <a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/wiki/console-1.6-home.png" height="200px"/></a>
 
 ## Out of the box working samples
 
-You have now a working sample but the framework `FF4J` provides a lot of features (have a look on the table of content). You will fine below few more samples to understand those features more deeply.
+`FF4J` provides working samples with different configurations in the [Github Repository Samples](https://github.com/clun/ff4j-samples)
 
 | Link  | Description |
 | ------------- | ------------- |
