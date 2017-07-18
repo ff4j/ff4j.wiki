@@ -13,14 +13,17 @@ You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elastic
 
 | Link  | Description |
 | ------------- | ------------- |
-| X  | [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)    |
-| X  | [Spring Boot](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) |
-| X  | [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)|
-| X  | [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) |
-
-Note : _FF4J has a test coverage of more than **90%**, as a consequence you would be able to find a lot of samples in tests (storage technology, cache...)_
+| [Simple JDBC](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-simplejdbc) | Starter project for Jdbc store with REST API and servlet |
+| [Spring Boot Starter](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot-starter) | Easy integration with SpringBoot using a starter  |
+| [Spring Boot ](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) | Same as before but manually define the servlet and the REST API  |
+| [Spring Boot JDBC](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot-jdbc) | The starter with a MySQL SpringJdbc store |
+| [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) | Define the Servlet manually  | 
+| [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)  | Define the REST API manually with Jersey2x |
+| [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)  | To be updated (still 1.3) |
 
 ## 5 minutes tutorial
+
+*to be updated to 1.6*
 
 We will create a working project from scratch, download the result [here].
 
