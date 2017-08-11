@@ -1,4 +1,4 @@
-All elements presented in this page are provided through the `ff4j-web` module. You need to add this dependency to your `pom.xml` file.
+Elements presented in this page are provided through the `ff4j-web-*` module. You will need to add thoses dependencies to your `pom.xml` file.
 
 ```xml
 <dependency>
@@ -9,10 +9,11 @@ All elements presented in this page are provided through the `ff4j-web` module. 
 ```
 
 ## Web Console
-FF4J provides you some servlets to generate web pages in order to administrate features, properties and events at runtime. You need to declare the servlet in the `web.xml` for J2E webapp or declare the servlet as a bean for spring-boot based applications. Here are the step to proceedd.
+FF4J provides you web administration console in order to administrate features, properties and monitoring at runtime. They are implemented as a single servlet. You need to declare the servlet in the `web.xml` for J2E webapp or declare the servlet as a bean for spring-boot based applications.
 
 ### Provide a `FF4jProvider`
-First, you must provide a `FF4JProvider`. It's a way to inject an instance of the `FF4J` class in the target servlet _(not every application use the inversion of control pattern)_. You can here find a sample.
+
+You must provide a `FF4JProvider`. It's a way to inject an instance of the `FF4J` class in the target servlet _(not every application use the inversion of control pattern)_. You can here find a sample.
 
 ```java
 package org.ff4j.sample;
@@ -23,18 +24,18 @@ public class DummyFF4JProvider implements FF4JProvider {
  
     private final FF4j ff4j;
     
-    /** Required as the provider will be instanciated with Reflect. */
+    /** Default constructor is required as class will be instanciated with Reflection. */
     public MyFF4jProvider() {
         // Or use a Singleton class you created
         ff4j = new FF4j("ff4j.xml");
     }
   
-    /** The real method expected by Interface FF4JProvider  */
+    /** Method expected by Interface FF4JProvider  */
     public FF4j getFF4j() { return ff4j; }
 }
 ```
 
-### Declare the servlet (up to 1.6)
+### Declare the servlet (before version 1.6)
 
 If you use a J2E application, edit your `web.xml` file in the following way:
 ```xml
@@ -77,14 +78,16 @@ You should be able to display something like:
 You will get something like:
 ![New Console Home](http://ff4j.org/wiki/console-1.6-home.png)
 
-But with new features:
+With new features:
 ![New Console Feature](http://ff4j.org/wiki/console-1.6-features.jpg)
 
-And new screens:
 ![New Console Monitoring](http://ff4j.org/wiki/console-1.6-monitoring.png)
 
-## TagLib
+### Securing WebConsole
 
+WebConsole does not provide anything by itself, as it's a single servlet, the authentication must be handled aside. Spring security  is a good candidate but any secure servlet security mecanism would be correct : Filter or security constraints in `web.xml`. So far they are no Filter provided out-of-the-box. In FF4j 2X there will be a user management than can leverage on external solutions.
+
+## TagLib
 
 [Taglib]() are tags to override default behaviour and generate custom parts in all kind of JSP pages. The most know are [JSTL]() or [Spring-Security]()
 or in older ages [struts](). In feature toggle that can be use to show and hide part of the views/screen base on status of a feature. 
@@ -98,11 +101,7 @@ FF4j taglib is defined in the `ff4j-web` module.
 <%@ taglib prefix="ff4j" uri="http://www.ff4j.org/taglibs/ff4j" %>
 <!-- First Line -->
 ```
-
-Add to the JSP the Taglib definition (could be wrapped in includes if using sitemesh)
-
-
-Use the taglib in the JSP :
+Add to the JSP the Taglib definition (could be wrapped in includes if using sitemesh). Use the taglib in the JSP :
 
 ```xml
 <ff4j:enable featureid="myID">
@@ -115,17 +114,16 @@ Use the taglib in the JSP :
 ```
 
 ## Thymeleaf
-Thymeleaf
+
+The web console is developped using ThymeLeaf. As for TagLib FF4j provide a set of custom tags to display or hide part of the screen depending on the status of a feature.
 
 ## REST Api
 
-### Overview
+Operations to administrate features/properties/monitoring are available through REST API. It exposes a swagger2x contract to allow easy integration with Javascript, mobile or any client applications. Using SwaggerUI we provide a browsing documentation here [http://ff4j.org/rest-api](http://ff4j.org/rest-api)
 
-Operations to admnistrate features are available through a REST API. The REST API expose its swagger contract to allow easy integration with Javascript or mobile applications. Using SwaggerUI we provide a browsing documentation here (cannot test): [http://ff4j.org/rest-api](http://ff4j.org/rest-api)
+There are 3 implementations of this REST API : *Jersey1x*, *Jersey2x* and *SpringMVC*) you can pick the one you want depending on the current dependencies of your application. (nb:In the SpringBoot starter we chose the SpringMVC)
 
-There are 3 implementations of this REST API (Jersey1x, Jersey2x and SpringMVC) you can pick the one you want depending on the current dependencies of your application. In the SpringBoot started we chose the SpringMVC.
-
-To make the Servlet Api available please follow the steps
+To make the Servlet Api available in your application please follow the steps. You will see that API can be secured through APIKey or Basic Authentification. It's a custom implementation with `RequestFilters`. To consume the API clients are already provided as `FeatureStoreHttp` and `PropertyStoreHttp`.
 
 ### Jersey1x
 
@@ -184,15 +182,57 @@ public class SimpleFF4JJerseyApplication extends FF4JApiApplication implements F
  <url-pattern>/api/*</url-pattern>
 </servlet-mapping>
 ```
+### Jersey2x
 
-For Jersey2x
+Please find here the workflow to expose REST API using the Jersey2x implementation. 
 
-For SpringMVC
+ - Create a class extending `org.ff4j.web.api.FF4jApiApplicationJersey2x` and implement the 2 methods
+(sample here https://github.com/clun/ff4j-samples/tree/4ba55882b1ead64eb6ea6544f53f491c03238c74/ff4j-sample-archaius/src/main/java/org/ff4j/springboot)
 
-or REST API, something (not standard) is proposed. You can secure with ApiKey of User/Password. In the Api Config object initialization please define expecte ApiKeys.
+```java
+@Configuration
+@ApplicationPath("/api")
+public class FF4JSampleWebApi extends FF4jApiApplicationJersey2x {
+    
+    @Autowired
+    public ApiConfig apiConfig;
+   
+    @Override
+    public ApiConfig getWebApiConfiguration() {
+        return apiConfig;
+    }
+    
+    @PostConstruct
+    public void initialized() {
+        super.init();
+    }
+}
+```
 
-Securing accesses to API
+### Spring MVC
 
+Here all ressources are injected into SpringContext if the package name is part of the component scan. `org.ff4j.spring.boot.web.api`  The best way to go is maybe to leverage on spring-boot-starter.
+
+```java
+@Configuration
+@ConditionalOnClass({FF4j.class})
+@ComponentScan(value = {"org.ff4j.spring.boot.web.api", "org.ff4j.services", "org.ff4j.aop", "org.ff4j.spring"})
+public class FF4JConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public FF4j getFF4j() {
+        return new FF4j();
+    }
+}
+```
+
+### Securing accesses to API
+
+You may notice that i each implement you can secured the API using ApiKey of Basic Authentication.
+Sample here : https://github.com/clun/ff4j/blob/master/ff4j-webapi-jersey2x/src/test/java/org/ff4j/web/api/test/it/SecuredJersey2Application.java
+
+```java
 //[..] ff4j definition
 
 ApiConfig apiCfg= new ApiConfig(ff4j);
@@ -209,22 +249,12 @@ apiCfg.createApiKey("sampleAPIKey1234567890", aclAllowRead , aclAllowWrite , set
 
 // Sample to Create User/password
 apiCfg.createUser("myLogin", "myPassword", aclAllowRead , aclAllowWrite , setofRoles );
-Sample here : https://github.com/clun/ff4j/blob/master/ff4j-webapi-jersey2x/src/test/java/org/ff4j/web/api/test/it/SecuredJersey2Application.java
+```
 
-Accessing the secured API :
+### Accessing a secured API :
 
+```java
 FF4j ff4jClient = new FF4j();
-ff.setFeatureStore(new FeatureStoreHttp("http://localhost:9998/ff4j", "apiKey"));
-Securing WebConsole :
+ff4jClient .setFeatureStore(new FeatureStoreHttp("http://localhost:9998/ff4j", "apiKey"));
+```
 
-WebConsole does not provide anything by itself, as it's a single servlet, the authentication must be handle aside. Spring securtiy indeed is a good candidate but any Servlet security mecanism is correct : Filter or security constraints in web.xml are ok to me. If you implement something reusable I would be happy to integrate to the solution.
-
-Please here an architecture consideration. You should not declared the web console in each application. Why not defining a dedicated backend application to handle toggling in a single place like below
-
-### Settings
-
-- Jersey1x
-- Jersey2x
-- SpringMVC
-
-### Security
