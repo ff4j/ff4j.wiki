@@ -121,7 +121,105 @@ Thymeleaf
 
 ### Overview
 
-Operations to admnistrate features are available through a REST API. They can be used by Javascript or mobile applications to check feature status and toggle. The documentation is available in [http://ff4j.org/rest-api](http://ff4j.org/rest-api)
+Operations to admnistrate features are available through a REST API. The REST API expose its swagger contract to allow easy integration with Javascript or mobile applications. Using SwaggerUI we provide a browsing documentation here (cannot test): [http://ff4j.org/rest-api](http://ff4j.org/rest-api)
+
+There are 3 implementations of this REST API (Jersey1x, Jersey2x and SpringMVC) you can pick the one you want depending on the current dependencies of your application. In the SpringBoot started we chose the SpringMVC.
+
+To make the Servlet Api available please follow the steps
+
+### Jersey1x
+
+Please find here the workflow to expose REST API using the Jersey1x implementation.
+
+ - Create a class extending `org.ff4j.web.api.FF4JApiApplication` and implement the 2 methods
+(sample here https://github.com/clun/ff4j-samples/blob/master/ff4j-demo/src/main/java/org/ff4j/demo/SimpleFF4JJerseyApplication.java)
+
+```java
+public class SimpleFF4JJerseyApplication extends FF4JApiApplication implements FF4jProvider {
+
+    private FF4j ff4j = null;
+    
+    private ApiConfig apiConfig = null;
+    
+    /** {@inheritDoc} */
+    @Override
+    public FF4j getFF4j() {
+        if (ff4j == null) {
+            // init FF4J from spring, static, singleton as you wish
+        }
+        return ff4j;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ApiConfig getApiConfig() {
+        if (apiConfig == null) {
+            apiConfig = new ApiConfig(getFF4j());
+            apiConfig.setDocumentation(true);
+
+            // Optional
+            apiConfig.setAuthenticate(true);
+            apiConfig.setAutorize(true);
+            apiConfig.createUser("admin", "admin", true, true, null);
+            apiConfig.createUser("user", "user", true, true,  Util.set("ADMIN", "USER"));
+            apiConfig.createApiKey("12345", false, false, Util.set("ADMIN", "USER"));
+        }
+        
+        return apiConfig;
+    }
+    
+```
+ - Update the `web.xml`file in order to declare the servlet 
+```xml
+<servlet>
+ <servlet-name>WebAPI</servlet-name>
+ <servlet-class>com.sun.jersey.spi.container.servlet.ServletContainer</servlet-class>
+ <init-param>
+  <param-name>javax.ws.rs.Application</param-name>
+  <param-value>org.ff4j.demo.SimpleFF4JJerseyApplication</param-value>
+  </init-param>
+ </servlet>
+<servlet-mapping>
+ <servlet-name>WebAPI</servlet-name>
+ <url-pattern>/api/*</url-pattern>
+</servlet-mapping>
+```
+
+For Jersey2x
+
+For SpringMVC
+
+or REST API, something (not standard) is proposed. You can secure with ApiKey of User/Password. In the Api Config object initialization please define expecte ApiKeys.
+
+Securing accesses to API
+
+//[..] ff4j definition
+
+ApiConfig apiCfg= new ApiConfig(ff4j);
+apiCfg.setAuthenticate(true);
+apiCfg.setAutorize(true);
+
+// Sample to Create APIKey
+boolean aclAllowRead = true;
+boolean aclAllowWrite = true;
+Set < String > setofRoles = new HashSet<>();
+setofRoles .add("USER");
+setofRoles .add("ADMIN");
+apiCfg.createApiKey("sampleAPIKey1234567890", aclAllowRead , aclAllowWrite , setofRoles );
+
+// Sample to Create User/password
+apiCfg.createUser("myLogin", "myPassword", aclAllowRead , aclAllowWrite , setofRoles );
+Sample here : https://github.com/clun/ff4j/blob/master/ff4j-webapi-jersey2x/src/test/java/org/ff4j/web/api/test/it/SecuredJersey2Application.java
+
+Accessing the secured API :
+
+FF4j ff4jClient = new FF4j();
+ff.setFeatureStore(new FeatureStoreHttp("http://localhost:9998/ff4j", "apiKey"));
+Securing WebConsole :
+
+WebConsole does not provide anything by itself, as it's a single servlet, the authentication must be handle aside. Spring securtiy indeed is a good candidate but any Servlet security mecanism is correct : Filter or security constraints in web.xml are ok to me. If you implement something reusable I would be happy to integrate to the solution.
+
+Please here an architecture consideration. You should not declared the web console in each application. Why not defining a dedicated backend application to handle toggling in a single place like below
 
 ### Settings
 
