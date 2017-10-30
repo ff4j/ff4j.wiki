@@ -187,10 +187,100 @@ public class FeatureFlippingThoughAopTest {
 ```
 
 ## Audit & Monitoring
-Audit
+
+If you have designed your code to isolate *features* (which pretty on-trend nowadays, promoting by Agile developement mode and epic/stories) and use FF4j to perform toggle you have an opportunity. FF4j can log any feature invocation to help you counting hit ratio (per features, sources of customers) or building usage histograms.
+
+To implement these audit capabilities simply invoke thoselines : 
+```java
+ff4j.setEventRepository(<HERE YOUR EVENT_REPOSITORY DEFINITION>);
+ff4j.audit(true);
+```
+Under the hood it FF4j will create a "AuditProxy" pretty static 
+```java
+if (isEnableAudit()) {
+ if (fstore != null && !(fstore instanceof FeatureStoreAuditProxy)) {
+   this.fstore = new FeatureStoreAuditProxy(this, fstore);
+ }
+ if (pStore != null && !(pStore instanceof PropertyStoreAuditProxy)) { 
+   this.pStore = new PropertyStoreAuditProxy(this, pStore);
+ }
+```
+Most of stores provide implementation for Audit but sometimes it does not make sense to store timeseries in target DB.(like Neo4j). Here are sample initialization of `EventRepository` :
+
+```java
+// JDBC
+HikariDataSource hikariDataSource;
+ff4j.setEventRepository(new EventRepositorySpringJdbc(hikariDataSource));
+
+// ELASTICSEARCH
+URL urlElastic = new URL("http://" + elasticHostName + ":" + elasticPort);
+ElasticConnection connElastic = new ElasticConnection(ElasticConnectionMode.JEST_CLIENT, elasticIndexName, urlElastic);
+ff4j.setEventRepository(new EventRepositoryElastic(connElastic));
+
+// REDIS
+RedisConnection redisConnection = new RedisConnection(redisHostName, redisPort, redisPassword);
+ff4j.setEventRepository(new EventRepositoryRedis(redisConnection ));
+
+// MONGODB
+MongoClient mongoClient;
+ff4j.setEventRepository(new EventRepositoryMongo(mongoClient, mongoDatabaseName));
+
+// CASSANDRA
+Cluster cassandraCluster;
+CassandraConnection cassandraConnection = new CassandraConnection(cassandraCluster)
+ff4j.setEventRepository(new EventRepositoryCassandra(cassandraConnection));
+```
+You should be able to start seeing metrics in the UI:
+
+<img src="http://ff4j.org/images/feature_06_monitoring.png" height="200"/>
+<img src="http://ff4j.org/images/feature_13_springb.png" height="200"/>
 
 ## Caching
-Caching
+
+To ensure as best consistency as possible the default behavior of FF4j is to check stores at each call. Sometimes it might raised some performance issue (specially if you rely on REST API and remote calls). This is the reason why FF4j provides a caching mechanism. Any JSR107 is compliant (caches technologies can be used as cache aside but also as real feature store and property store if you wish). Several caching providers have been implemented for you like : Redis, Hazelcast, Terracotta or Ignite.
+
+First you have to create the proper cacheManager:
+```java
+
+// REDIS
+RedisConnection redisConnection = new RedisConnection(redisHostName, redisPort, redisPassword);
+FF4JCacheManager ff4jCache = new FF4jCacheManagerRedis(redisConnection );
+
+// EHCACHE
+FF4JCacheManager ff4jCache = new JHipsterEhCacheCacheManager();
+
+// HAZELCAST
+HazelcastInstance hazelcastInstance;
+FF4JCacheManager ff4jCache  = new JHipsterHazelcastCacheManager(hazelcastInstance);
+
+// HAZELCAST
+Config hazelcastConfig;
+Properties systemProperties;
+FF4JCacheManager ff4jCache = new CacheManagerHazelCast(hazelcastConfig, systemProperties);
+ 
+// JHIPSTER
+HazelcastInstance hazelcastInstance;
+FF4JCacheManager ff4jCache  = new JHipsterHazelcastCacheManager(hazelcastInstance);
+```
+And then to invoke the `cache` method in  ff4j:
+
+```java
+ff4j.cache(ff4jCache);
+```
+
+https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/FF4j.java#L582-L587
+```java
+public FF4j cache(FF4JCacheManager cm) {
+ FF4jCacheProxy cp = new FF4jCacheProxy(getFeatureStore(), getPropertiesStore(), cm);
+ setFeatureStore(cp);
+ setPropertiesStore(cp);
+ return this;
+}
+```
+You should now be able to see the "clear cache" button in the console and the corresponding logo.
+
+<img src="http://ff4j.org/images/caching.png" height="200"/>
+
 
 ## Spring integration
 
