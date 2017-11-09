@@ -239,6 +239,9 @@ You should be able to start seeing metrics in the UI:
 
 To ensure best consistency, the default behavior of FF4j is to check stores for each invocation of the `check` method. Sometimes it raises some performance issue (specially if you rely on REST API and remote calls). For some technologies it may took some time (like HTTP) or other cannot easily handle this hit ratio (like Neo4j). This is the reason FF4j proposed a caching mechanism on top of stores. The cache strategy implemented is named "cache aside" and it is the more commonly used. 
 
+<img src="http://ff4j.org/images/seq-caching.png" height="200"/>
+
+
 Several caching providers have been implemented for you (EhCache, Redis, Hazelcast, Terracotta or Ignite, JSR107)
 
 First you have to create the proper cacheManager:
@@ -278,6 +281,9 @@ public FF4j cache(FF4JCacheManager cm) {
 You should now be able to see the "clear cache" button in the console and the corresponding logo.
 
 <img src="http://ff4j.org/images/caching.png" height="200"/>
+
+Here is a unit testing illustrating the behavior of the cache. Please note that `EHCACHE` is relevant only for not distributed.
+<img src="http://ff4j.org/images/seq-caching.png" height="200"/>
 
 ```java
 public class EhCacheCacheManagerTest2 {
