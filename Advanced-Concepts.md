@@ -237,23 +237,21 @@ You should be able to start seeing metrics in the UI:
 
 ## Caching
 
-To ensure as best consistency as possible the default behavior of FF4j is to check stores at each call. Sometimes it might raised some performance issue (specially if you rely on REST API and remote calls). This is the reason why FF4j provides a caching mechanism. Any JSR107 is compliant (caches technologies can be used as cache aside but also as real feature store and property store if you wish). Several caching providers have been implemented for you like : Redis, Hazelcast, Terracotta or Ignite.
+To ensure best consistency, the default behavior of FF4j is to check stores for each invocation of the `check` method. Sometimes it raises some performance issue (specially if you rely on REST API and remote calls). For some technologies it may took some time (like HTTP) or other cannot easily handle this hit ratio (like Neo4j). This is the reason FF4j proposed a caching mechanism on top of stores. The cache strategy implemented is named "cache aside" and it is the more commonly used. 
+
+Several caching providers have been implemented for you (EhCache, Redis, Hazelcast, Terracotta or Ignite, JSR107)
 
 First you have to create the proper cacheManager:
 ```java
 
-// REDIS
+// REDIS (dependency: ff4j-store-redis)
 RedisConnection redisConnection = new RedisConnection(redisHostName, redisPort, redisPassword);
 FF4JCacheManager ff4jCache = new FF4jCacheManagerRedis(redisConnection );
 
-// EHCACHE
-FF4JCacheManager ff4jCache = new JHipsterEhCacheCacheManager();
+// EHCACHE (dependency: ff4j-store-ehcache)
+FF4JCacheManager ff4jCache = new FeatureCacheProviderEhCache();
 
-// HAZELCAST
-HazelcastInstance hazelcastInstance;
-FF4JCacheManager ff4jCache  = new JHipsterHazelcastCacheManager(hazelcastInstance);
-
-// HAZELCAST
+// HAZELCAST (dependency: ff4j-store-hazelcast)
 Config hazelcastConfig;
 Properties systemProperties;
 FF4JCacheManager ff4jCache = new CacheManagerHazelCast(hazelcastConfig, systemProperties);
@@ -280,6 +278,58 @@ public FF4j cache(FF4JCacheManager cm) {
 You should now be able to see the "clear cache" button in the console and the corresponding logo.
 
 <img src="http://ff4j.org/images/caching.png" height="200"/>
+
+```java
+public class EhCacheCacheManagerTest2 {
+
+ private FF4j ff4j = null;
+    
+ private FF4JCacheManager cacheManager = null; 
+    
+ @Before
+ /** Init cache. */
+ public void initialize() {
+   cacheManager = new FeatureCacheProviderEhCache();
+        
+   // Stores in memory
+   ff4j = new FF4j();
+   ff4j.createFeature(new Feature("f1", false));
+   ff4j.createFeature(new Feature("f2", true));
+        
+   // Enable caching using EHCACHE
+   ff4j.cache(cacheManager);
+        
+   // This is how to access underlying cacheManager from FF4J instance
+   // ff4j.getCacheProxy().getCacheManager();
+ }
+    
+ @Test
+ public void playWithCacheTest() {
+  // Update with Check
+  Assert.assertFalse(cacheManager.listCachedFeatureNames().contains("f1"));
+  ff4j.check("f1");
+  Assert.assertTrue(cacheManager.listCachedFeatureNames().contains("f1"));
+        
+  // Updated for create/update
+  Assert.assertFalse(cacheManager.listCachedFeatureNames().contains("f3"));
+  ff4j.createFeature(new Feature("f3", false));
+  Assert.assertTrue(cacheManager.listCachedFeatureNames().contains("f3"));
+  ff4j.enable("f3");
+  // Ensure eviction from cache
+  Assert.assertFalse(cacheManager.listCachedFeatureNames().contains("f3"));
+        
+  // Updated for deletion
+  ff4j.check("f3");
+  Assert.assertTrue(cacheManager.listCachedFeatureNames().contains("f3"));
+  ff4j.delete("f3");
+  Assert.assertFalse(cacheManager.listCachedFeatureNames().contains("f3"));
+ }
+    
+ @After
+ public void clearCache() {
+   ff4j.getCacheProxy().clear();
+ }
+```
 
 
 ## Spring integration
