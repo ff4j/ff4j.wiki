@@ -2,7 +2,7 @@ Welcome to this getting started ! We want you to be aware of what can do FF4J *a
 
 ## Live Demo
 
-You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com/). Web Console and REST API can be reached through the buttons on top right of the web page. Element of the page are features to be enabled or disables.
+You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com/). Web Console and REST API can be reached through the buttons on top right of the web page. Element of the page are features to be enabled or disabled.
 
 <a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/images/demo.png" height="200px"/></a>
 <a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/wiki/console-1.6-home.png" height="200px"/></a>
