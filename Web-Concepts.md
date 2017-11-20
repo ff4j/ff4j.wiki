@@ -95,23 +95,31 @@ or in older ages [struts](). In feature toggle that can be use to show and hide 
 Taglibs are defined in a XML file named tld (here for ff4j) and a related namespace. The namespace reference file must be included in the JSP where you use tags. In can
 be the first line of JSP with import command on included in dedicated JSP (ex:header.jsp) where you will found all the definition.
 
-FF4j taglib is defined in the `ff4j-web` module.
+FF4j taglib is defined in the `ff4j-web` module. The tags defined in this library expect to find the instance of `FF4j` object available in the application scope. (application, session or request actually). If you declare the embedded servlet in your `web.xml`file, this declaration is made for you. Otherwise you have to put this code somewere in your servlet initialization : 
+
+```java
+FF4j ff4j = ...;
+servletConfig.getServletContext().setAttribute("FF4J", ff4j);
+```
+
+To use the tag library it's required to Add to the JSP the Taglib definition (could be wrapped in includes if using sitemesh).
 
 ```xml
 <%@ taglib prefix="ff4j" uri="http://www.ff4j.org/taglibs/ff4j" %>
 <!-- First Line -->
 ```
-Add to the JSP the Taglib definition (could be wrapped in includes if using sitemesh). Use the taglib in the JSP :
+Now here are some usages of the tag. 
 
 ```xml
 <ff4j:enable featureid="myID">
   This code is displ	yed onlyif the myId is UP
 </ff4j:enable>
 
-<ff4j:disable featureid="myID">
+<ff4j:disable featureid="<=% org.sample.MyFooClass.BAR_CONSTANT %>">
   This code is displ	yed onlyif the myId is DOWN
 </ff4j:disable>
 ```
+
 
 ## Thymeleaf
 
