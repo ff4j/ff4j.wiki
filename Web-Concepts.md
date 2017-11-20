@@ -108,7 +108,7 @@ To use the tag library it's required to Add to the JSP the Taglib definition (co
 <%@ taglib prefix="ff4j" uri="http://www.ff4j.org/taglibs/ff4j" %>
 <!-- First Line -->
 ```
-Now here are some usages of the tag. 
+Now here are some usages of the tag : 
 
 ```xml
 <ff4j:enable featureid="myID">
@@ -118,6 +118,19 @@ Now here are some usages of the tag.
 <ff4j:disable featureid="<=% org.sample.MyFooClass.BAR_CONSTANT %>">
   This code is displ	yed onlyif the myId is DOWN
 </ff4j:disable>
+```
+To implement from `FlippingStrategy` in the Taglib there is an optional attribute named `shareHttpSession`. If the flag is enabled, all keys in `HttpRequest` context are copied into the `FlippingExecutionContext'. For instance, if you use the 
+`ReleaseDateFlipStrategy`in one of your feature you can have
+
+```java
+pageContext.getRequest().setAttribute("releaseDate", "2017-11-20-13:59");
+```
+
+and in the JSP :
+```jsp
+<ff4j:enable featureid="myID" shareHttpSession="true">
+ hiyaaa
+</ff4j:enable>
 ```
 
 
