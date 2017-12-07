@@ -412,5 +412,34 @@ public class CoreSpringTest {
 ```
 
 ## Spring-Boot
-Spring-Boot integration
+
+Add ff4j-jmx dependency to your project.
+
+Example with maven :
+
+```xml 
+<dependency>
+    <groupId>org.ff4j</groupId>
+    <artifactId>ff4j-jmx</artifactId>
+</dependency>
+```
+Create Spring Configuration class, an instance of FF4J and scan org.ff4j.jmx package.
+Then Spring Boot will discover the FF4JMBean and export it automatically.
+```java
+@Configuration
+@ComponentScan(basePackages = "org.ff4j.jmx" )
+public class FF4JConfiguration {
+    
+    /**
+     * Create and configure FF4J
+     */
+    @Bean
+    public FF4j getFF4j() {
+        return new FF4j("ff4j.xml");
+    }
+}
+```
+
+
+
 
