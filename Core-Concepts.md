@@ -59,7 +59,7 @@ Map < String, Feature > mapOfFeatures = fStore.readAll();
 
 ## Property
  
-A [`Property`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/property/Property.java) is an entity representing any kind of value or configuration. It has an unique name and a value. This value can of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There is a `Property` implementation for each Java Raw Type as shown in the example below. There are a couple of others attributes like a description and an optional set of valid values (’fixedValues’).
+A [`Property`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/property/Property.java) is an entity representing any kind of value or configuration. It has an unique name and a value. This value can be of any type and this the reason why, in `ff4j`, we chose to implement it with generics `Property<?>`. There is a `Property` implementation for each Java Raw Type as shown in the example below. There are a couple of others attributes like a description and an optional set of valid values (’fixedValues’).
 
 ```java
 PropertyBigDecimal p01 = new PropertyBigDecimal();
@@ -77,7 +77,7 @@ PropertyShort      p12 = new PropertyShort("d2", new Short("1"));
 PropertyString     p13 = new PropertyString("p1");
 ```
 
-As it uses generics, it's easy to create some customs `Property` like this : 
+As it uses generics, it's easy to create some custom `Property` like this : 
 ```java
 import org.ff4j.property.Property;
 import org.ff4j.test.property.CardinalPoint.Point;
@@ -135,7 +135,7 @@ PropertyStore pStore1 = ff4j.getPropertiesStore();
 PropertyStore pStore2 = ff4j.getConcretePropertyStore();
 ```
 
-Please note that some functions of propertyStore are also expose to `FF4J` for syntaxique sugar :
+Please note that some functions of propertyStore are also expose to `FF4J` for syntactic sugar :
 ```java
 ff4j.getProperties();
 ff4j.createProperty(new PropertyString("p1", "v1"));
@@ -145,7 +145,7 @@ ff4j.deleteProperty("p1");
 
 ## FF4J Architecture Overview
 
-The `FF4j` framework is designed for you to use the class ’org.ff4j.FF4j’ only. Nevertheless seing what happens behind the scene is mandatory to understand all the implemented capabilites.
+The `FF4j` framework is designed for you to use the class ’org.ff4j.FF4j’ only. Nevertheless seeing what happens behind the scene is mandatory to understand all the implemented capabilities.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/architecture.png" />
@@ -184,7 +184,7 @@ public  < T > void createProperty(Property<T> prop) {
 
 **`FF4jCacheProxy`** is meant to be use with slow storage technology (database, http-client..). It will wrap the stores to implement a cache-aside mechanism : Features and Properties are persisted into cache technology to limit overhead of fetching values each time. 
 
-This proxy rely on a `FF4JCacheManager`. There are several implementations for this cache as well. To ensure consistency between multiple nodes of a cluster it's recommanded to use a distributed cache provider like `Terracotta`, `HazelCast` or `Redis` (even if `eh-cache` is available).
+This proxy rely on a `FF4JCacheManager`. There are several implementations for this cache as well. To ensure consistency between multiple nodes of a cluster it's recommended to use a distributed cache provider like `Terracotta`, `HazelCast` or `Redis` (even if `eh-cache` is available).
 
 ```java
 public Feature read(String featureUid) {
@@ -205,7 +205,7 @@ public void delete(String featureId) {
 }
 ```
 
-**[`AuthorizationsManager`]()** handle **permissions** on `Features`. As detailed [here] each ’Feature’ may define a set of roles and only people with at least one of this role could use the feature. The `FF4J` framework do not create roles, it relies on dedicated technology like `Spring Security` or `Apache Chiro`.
+**[`AuthorizationsManager`]()** handle **permissions** on `Features`. As detailed [here] each ’Feature’ may define a set of roles and only people with at least one of this role could use the feature. The `FF4J` framework does not create roles, it relies on dedicated technology like `Spring Security` or `Apache Chiro`.
 
 ```java
 public boolean isAllowed(Feature featureName) {
@@ -232,8 +232,8 @@ public boolean isAllowed(Feature featureName) {
 #### Init
 
 To work with `FF4j` you have to define the `org.ff4j.FF4j` bean and initialize stores.
-* If a proxy is not explicitely declared it won't be enabled (Cache, Audit)
-* If stores are not explicitely defined, `ff4j` will use in-memory implementations (features, properties, events)
+* If a proxy is not explicitly declared it won't be enabled (Cache, Audit)
+* If stores are not explicitly defined, `ff4j` will use in-memory implementations (features, properties, events)
 
 Fortunately they is a constructor to import Feature and Properties into In-Memory test. Here is the basic usage:
 
@@ -297,7 +297,7 @@ public void createFeatureDynamically() {
 
 ```
 
-The default behaviour of the `check(String featureName)` method if a feature does not exist is toraise a `FeatureNotFoundException` but you can override by setting the `autoCreate` flag as `true` : if feature is not found it will be created but toggle OFF.
+The default behaviour of the `check(String featureName)` method if a feature does not exist is to raise a `FeatureNotFoundException` but you can override by setting the `autoCreate` flag as `true` : if feature is not found it will be created but toggle OFF.
 
 ```java
 @Test(expected = FeatureNotFoundException.class)
@@ -327,21 +327,21 @@ public void readFeatureNotFoundAutoCreate() {
 
 ### Overview
 
-You may have to enable a feature only for a subset of your users. They are belong to a dedicated group or get a dedicated profile. With the Canary Realease pattern for instance, the feature could be activated only for beta-tester.
+You may have to enable a feature only for a subset of your users. They are belong to a dedicated group or get a dedicated profile. With the Canary Release pattern for instance, the feature could be activated only for beta-tester.
 
-ff4j does not provideany users/groups definition system but, instead, leverage on existing one like Spring Security or Apache Chiro. A set of permissions is defined for each feature but the permissions must already exists in the external security provider. Permissions will be checked if, and only if, the feature is enabled.
+ff4j does not provide any users/groups definition system but, instead, leverage on existing one like Spring Security or Apache Chiro. A set of permissions is defined for each feature but the permissions must already exists in the external security provider. Permissions will be checked if, and only if, the feature is enabled.
 
 [DIAGRAM]
 
 ### AuthorizationManager
 
-This is the class where ff4j evaluates users permissions against granted list at feature level. An implementation is available out-of-the-box to work with Spring security framework. There are 2 methods to implements. The first one is retrieving current user profiles (to be tested against features ACL), and the second will return a union of all permissions avaiable within the sysem. It's used in administration console to display permissions avec an editable list.
+This is the class where ff4j evaluates users permissions against granted list at feature level. An implementation is available out-of-the-box to work with Spring security framework. There are 2 methods to implements. The first one is retrieving current user profiles (to be tested against features ACL), and the second will return a union of all permissions available within the system. It's used in the administration console to display permissions as an editable list.
 
 [DIAGRAM]
 
 ### Sample code
 
-In this sample we will create a custom implementatino of AuthorizationManager which keep the list of permissions in Memory.
+In this sample we will create a custom implementation of AuthorizationManager which keep the list of permissions in Memory.
 
 • There is no new extra required dependency to implement the AuthorizationManager is in the ff4j-core.jar file. Here is a sample implementation. 
 
@@ -420,7 +420,7 @@ public void sampleSecurityTest() {
  System.out.println(authManager.getCurrentUserPermissions());
  assertFalse(ff4j.check("sayHello"));
 
- // userB exist bit he has not role Admin
+ // userB exist but he has not role Admin
  CustomAuthorizationManager.currentUserThreadLocal.set("userB");
  System.out.println(authManager.getCurrentUserPermissions());
  assertFalse(ff4j.check("sayHello"));
