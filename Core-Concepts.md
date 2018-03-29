@@ -205,7 +205,7 @@ public void delete(String featureId) {
 }
 ```
 
-**[`AuthorizationsManager`]()** handle **permissions** on `Features`. As detailed [here] each ’Feature’ may define a set of roles and only people with at least one of this role could use the feature. The `FF4J` framework does not create roles, it relies on dedicated technology like `Spring Security` or `Apache Chiro`.
+**[`AuthorizationsManager`]()** handle **permissions** on `Features`. As detailed [here] each ’Feature’ may define a set of roles and only people with at least one of this role could use the feature. The `FF4J` framework does not create roles, it relies on dedicated technology like `Spring Security` or `Apache Shiro`.
 
 ```java
 public boolean isAllowed(Feature featureName) {
