@@ -329,7 +329,7 @@ public void readFeatureNotFoundAutoCreate() {
 
 You may have to enable a feature only for a subset of your users. They are belong to a dedicated group or get a dedicated profile. With the Canary Release pattern for instance, the feature could be activated only for beta-tester.
 
-ff4j does not provide any users/groups definition system but, instead, leverage on existing one like Spring Security or Apache Chiro. A set of permissions is defined for each feature but the permissions must already exists in the external security provider. Permissions will be checked if, and only if, the feature is enabled.
+ff4j does not provide any users/groups definition system but, instead, leverage on existing one like Spring Security or Apache Shiro. A set of permissions is defined for each feature but the permissions must already exists in the external security provider. Permissions will be checked if, and only if, the feature is enabled.
 
 [DIAGRAM]
 
