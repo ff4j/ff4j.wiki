@@ -53,7 +53,7 @@ fStore.addToGroup("f1", "g1");
 fStore.enableGroup("g1");
 Map < String, Feature > groupG1 = fStore.readGroup("g1");
 
-// Real all informations
+// Read all informations
 Map < String, Feature > mapOfFeatures = fStore.readAll();
 ```
 
