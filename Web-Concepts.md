@@ -250,7 +250,7 @@ public class FF4JConfiguration {
 
 ### Securing accesses to API
 
-You may notice that i each implement you can secured the API using ApiKey of Basic Authentication.
+The different implementations of REST API can be secured by using some ApiKey of Basic Authentication.
 Sample here : https://github.com/clun/ff4j/blob/master/ff4j-webapi-jersey2x/src/test/java/org/ff4j/web/api/test/it/SecuredJersey2Application.java
 
 ```java
