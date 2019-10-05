@@ -36,6 +36,8 @@
   * [InMemory](Store-Technologies#inmemory)
   * [JCache](Store-Technologies#jcache)
   * [JDBC](Store-Technologies#jdbc)
+  * [AWS DynamoDB](Store-Technologies#aws-dynamodb)
+  * [AWS SSM Parameter Store](Store-Technologies#aws-ssm-parameter-store)
   * [MongoDB](Store-Technologies#mongodb)
   * [Neo4j](Store-Technologies#neo4j)
   * [Redis](Store-Technologies#redis) 
