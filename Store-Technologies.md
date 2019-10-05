@@ -360,6 +360,115 @@ until done
 return featureNames
 ```
 
+## AWS DynamoDB
+[`FeatureStoreDynamoDB`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/feature/FeatureStoreDynamoDB.java) and [`PropertyStoreDynamoDB`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/property/PropertyStoreDynamoDB.java) in the module `ff4j-store-aws-dynamodb` will store your features and properties in [Amazon DynamoDB](https://aws.amazon.com/dynamodb). 
+
+### Table creation
+The connectivity to DynamoDB relies on [AWS SDK](https://aws.amazon.com/sdk-for-java/), more especially on `com.amazonaws:aws-java-sdk-dynamodb` maven dependency. In order to use this store, you will need DynamoDB tables (one for features, one for properties). Two options are possible: 
+
+- Either you let FF4J create it for you with the default configuration ([ProvisionedThroughput: 5 Read Capacity Units & 5 Write Capacity Units](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html))
+- Or you create it on your own. You must keep the same attribute names (see [`DynamoDBConstants`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/DynamoDBConstants.java) for the list of attributes), but you can change the table name, index name, billing mode and throughput. 
+
+Sample for feature:
+
+```
+aws dynamodb create-table --cli-input-json file://create-feature-dynamodb-table.json
+```
+
+```
+{
+    "TableName": "ff4jfeatures",
+    "AttributeDefinitions": [
+        {
+            "AttributeName": "featureUid",
+            "AttributeType": "S"
+        },
+        {
+            "AttributeName": "groupName",
+            "AttributeType": "S"
+        }
+    ],
+    "KeySchema": [
+        {
+            "AttributeName": "featureUid",
+            "KeyType": "HASH"
+        }
+    ],
+    "GlobalSecondaryIndexes": [
+        {
+            "IndexName": "ff4jfeaturesgroup",
+            "KeySchema": [
+                {
+                    "AttributeName": "groupName",
+                    "KeyType": "HASH"
+                }
+            ],
+            "Projection": {
+                "ProjectionType": "ALL"
+            },
+            "ProvisionedThroughput": {
+                "ReadCapacityUnits": 42,
+                "WriteCapacityUnits": 42
+            }
+        }
+    ],
+    "BillingMode": "PROVISIONED",
+    "ProvisionedThroughput": {
+        "ReadCapacityUnits": 42,
+        "WriteCapacityUnits": 42
+    }
+}
+```
+
+### FF4J DynamoDB setup
+To setup FF4j DynamoDB Store, simply use the appropriate constructor:
+
+```java
+// Default initialization of FF4J
+FF4j ff4j = new FF4j();
+ff4j.setFeatureStore(new FeatureStoreDynamoDB());
+ff4j.setPropertiesStore(new PropertyStoreDynamoDB());
+```
+
+```java
+// Custom table name
+ff4j.setFeatureStore(new FeatureStoreDynamoDB("MySuperFeatureTable"));
+ff4j.setPropertiesStore(new PropertyStoreDynamoDB("MySuperPropertyTable"));
+```
+
+```java
+// Custom Amazon DynamoDB Client
+AmazonDynamoDB dynamoDB = AmazonDynamoDBClientBuilder.standard()
+                .withRegion("eu-central-1")
+                .withCredentials(new InstanceProfileCredentialsProvider(false))
+                .build();
+ff4j.setFeatureStore(new FeatureStoreDynamoDB(dynamoDB));
+ff4j.setPropertiesStore(new PropertyStoreDynamoDB(dynamoDB));
+```
+
+## AWS SSM Parameter Store
+[AWS System Manager Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-paramstore.html) provide a way to store configuration securely and easily. FF4J leverage this service to store properties. This module only enables property storage, not features, using [`PropertyStoreAwsSSM.java`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-ssm/src/main/java/org/ff4j/awsssm/store/PropertyStoreAwsSSM.java).
+
+You need to provide a "path" in the form of `/path/to/my/properties` in order to store your properties in a specific area. 
+
+Two constructors are available:
+
+```java
+FF4j ff4j = new FF4j();
+ff4j.setPropertiesStore(new PropertyStoreAwsSSM("/ff4j/properties"));
+```
+
+```java
+// Custom Amazon SSM Client
+AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.standard()
+                .withRegion("eu-central-1")
+                .withCredentials(new InstanceProfileCredentialsProvider(false))
+                .build();
+
+FF4j ff4j = new FF4j();
+ff4j.setPropertiesStore(new PropertyStoreAwsSSM(ssmClient, "/ff4j/properties"));
+```
+
 
 ## MongoDB
 Mongo v2 & v3
