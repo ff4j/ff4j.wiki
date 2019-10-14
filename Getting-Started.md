@@ -1,15 +1,14 @@
-Welcome to this getting started ! We want you to be aware of what can do FF4J *as fast as possible*. No chitchat promise.
+Welcome to this getting started. No chichat let's get rolling.
 
 ## Docker Demo
 
-Fastest way to get your hands on the console is may to run the demo docker container. To do it, execute the following command
+Fastest way to get your hands on the `FF4j` console and everything is may to run the demo with Docker. To do it, execute the following command
 
 ```
 docker run clunven/ff4j:ff4j-sample-springboot -p 8080:8080
 ```
 
 You shoud be able to access the [Web console](http://localhost:8080/ff4j-web-console/home) and the [REST ApI](http://localhost:8080/api/ff4j)
-
 
 ## Source code for samples:
 
@@ -27,16 +26,18 @@ You shoud be able to access the [Web console](http://localhost:8080/ff4j-web-con
 
 ## 5 minutes tutorial
 
-*to be updated to 1.6*
+We will create with you a working project `spring-boot` project.
 
-We will create a working project from scratch, download the result [here].
+### Initialize a Spring-boot project
+* To initiate a spring boot maven project you can rely on Archetype `mvn archetype:generate` like [this sample](https://dzone.com/articles/how-to-write-a-spring-boot-web-maven-archetype-wit) but simplier you can also go to [Spring Initializ](https://start.spring.io/).
 
-* Create a simple web project with maven web archetype. _(skip this first step if you already have a java project)_. Web project is not required but it is a way to illustrate the web console.
-```
-mvn archetype:generate -Dversion=1.0 \
-                       -DarchetypeArtifactId=maven-archetype-webapp \
-	                   -DartifactId=hello-ff4j -DgroupId=org.ff4j.hello
-```
+- Project  : `maven project`
+- Language : `Java`
+- Project Metadata : group=_org.ff4j_, artifact=_demo-gettingstarted_
+- Click `generate`
+
+### Setup project to have FF4j
+
 
 * Import the project in your favorite IDE, open the `pom.xml` file and add the following dependencies.
 
