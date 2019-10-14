@@ -1,4 +1,4 @@
-<p align="center"><img src="http://ff4j.org/images/ff4j.png" height="200px" /></p>
+<p align="center"><img src="http://ff4j.github.io/images/ff4j.png" height="200px" /></p>
 
 **FF4J**, stands as **f**eature **f**lipping for **j**ava, and is a proposition for Feature Toggle written in Java. The present guide will explore not only every capability of the framework but will also provide you both technical and business use cases and samples. For any question related to this guide please use the [Gmail group](https://groups.google.com/forum/?hl=fr#!forum/ff4j). Welcome onboard !
 
