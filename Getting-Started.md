@@ -1,25 +1,29 @@
 Welcome to this getting started ! We want you to be aware of what can do FF4J *as fast as possible*. No chitchat promise.
 
-## Live Demo
+## Docker Demo
 
-You can assess a live DEMO [here](http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com/). Web Console and REST API can be reached through the buttons on top right of the web page. Element of the page are features to be enabled or disabled.
+Fastest way to get your hands on the console is may to run the demo docker container. To do it, execute the following command
 
-<a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/images/demo.png" height="200px"/></a>
-<a href="http://sample-env.wgtzd252cy.eu-west-1.elasticbeanstalk.com"><img src="http://ff4j.org/wiki/console-1.6-home.png" height="200px"/></a>
+```
+docker run clunven/ff4j:ff4j-sample-springboot -p 8080:8080
+```
 
-## Out of the box working samples
+You shoud be able to access the [Web console](http://localhost:8080/ff4j-web-console/home) and the [REST ApI](http://localhost:8080/api/ff4j)
 
-`FF4J` provides working samples with different configurations in the [Github Repository Samples](https://github.com/clun/ff4j-samples)
+
+## Source code for samples:
+
+`FF4J` provides working samples with different configurations in the [Github Repository Samples](https://github.com/ff4j/ff4j-samples)
 
 | Link  | Description |
 | ------------- | ------------- |
-| [Simple JDBC](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-simplejdbc) | Starter project for Jdbc store with REST API and servlet |
-| [Spring Boot Starter](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot-starter) | Easy integration with SpringBoot using a starter  |
-| [Spring Boot ](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot) | Same as before but manually define the servlet and the REST API  |
-| [Spring Boot JDBC](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-springboot-jdbc) | The starter with a MySQL SpringJdbc store |
-| [Web](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web) | Define the Servlet manually  | 
-| [Web API](https://github.com/clun/ff4j-samples/tree/master/ff4j-sample-web-api)  | Define the REST API manually with Jersey2x |
-| [5 min tutorial](https://github.com/clun/ff4j-samples/tree/master/hello-ff4j)  | To be updated (still 1.3) |
+| [Simple JDBC](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-simplejdbc) | Starter project for Jdbc store with REST API and servlet |
+| [Spring Boot Starter](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-springboot-starter) | Easy integration with SpringBoot using a starter  |
+| [Spring Boot ](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-springboot) | Same as before but manually define the servlet and the REST API  |
+| [Spring Boot JDBC](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-springboot-jdbc) | The starter with a MySQL SpringJdbc store |
+| [Web](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-web) | Define the Servlet manually  | 
+| [Web API](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-sample-web-api)  | Define the REST API manually with Jersey2x |
+| [5 min tutorial](https://github.com/ff4j/ff4j-samples/tree/master/hello-ff4j)  | To be updated (still 1.3) |
 
 ## 5 minutes tutorial
 
@@ -40,7 +44,7 @@ mvn archetype:generate -Dversion=1.0 \
 <dependency>
  <groupId>org.ff4j</groupId>
  <artifactId>ff4j-core</artifactId>
- <version>1.5</version>
+ <version>1.8.1</version>
 </dependency>
  
 <dependency>
