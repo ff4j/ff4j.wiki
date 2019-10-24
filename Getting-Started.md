@@ -5,7 +5,7 @@ Welcome to this getting started. No chichat let's get rolling.
 Fastest way to get your hands on the `FF4j` console and everything is may to run the demo with Docker. To do it, execute the following command
 
 ```
-docker run clunven/ff4j:ff4j-sample-springboot -p 8080:8080
+docker run -p 8080:8080 clunven/ff4j:ff4j-sample-springboot
 ```
 
 You shoud be able to access the [Web console](http://localhost:8080/ff4j-web-console/home) and the [REST ApI](http://localhost:8080/api/ff4j)
