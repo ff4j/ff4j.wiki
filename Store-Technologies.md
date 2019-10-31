@@ -496,7 +496,7 @@ FF4J proposes several use cases to work with commons configuration.
 ### Use a FF4J `PropertyStore` as a source for Commons-configuration
 You already has set up your application to use commons configurations but feel limited as the existing `Configuration`  are limited to properties and xml files. Use the `FF4jConfiguration` to inject properties coming from other sources. 
 
-<img src="http://ff4j.org/archiaus/ff4j-as-source-for-commons-config.png" width="400px"/> 
+<img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
 
 ```java
 // sample object implementing the Configuration of commons-conf
@@ -511,7 +511,6 @@ config.addConfiguration(ff4jConf);
 ### Use Commons Configuration as input for FF4J property store
 If properties are defined in a ff4j  `PropertyStore`, they will be available in the web UI and CLI. AS a consequence you can perform CRUD operations through UI (caution some stores are read-only). 
 
-<img src="http://ff4j.org/archiaus/commons-config-as-ff4j-source.png" width="400px"/> 
 
 ```java
 // Use the commons-conf syntax to init properties
@@ -529,17 +528,19 @@ Archaius is a framework proposed by Netflix to handle Properties Management Conf
 
 ### Use the FF4J properties as a source for Archaius 
 Sample principle as before. Archaius leverage on commons configuration and provides new sources for properties. You can use the `FF4JConfiguration` and add FF4J properties to the dynamic configuration. Archiaus also introduce the `PolledSourceConfiguration` mechanism to polled target properties provider and update configuration accordingly. The `ff4j-archaius` module propose and implementation of `PolledSourceConfiguration` to work with FF4J. [sample code](https://github.com/clun/ff4j/blob/master/ff4j-archaius/src/test/java/org/ff4j/archaius/PropertyStoreArchaiusPolledSourceTest.java)
-<img src="http://ff4j.org/archiaus/ff4j-as-source-for-archiaus.png" width="400px"/> 
+
+<img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
 
 ### Use Archiaus for FF4J property store
 Sample principle as before with Archaius, define a `PropertyStore` to work with a dynamic configuration, you will get all properties values in the UI. [sample code](https://github.com/clun/ff4j/blob/master/ff4j-archaius/src/test/java/org/ff4j/archaius/PropertyStoreArchaiusPolledSourceTest.java)
-<img src="http://ff4j.org/archiaus/archiaus-as-source-for-ff4j.png" width="400px"/> 
+
+<img src="https://ff4j.github.io/wiki/uc1-commonconfs.png" style="height:100px"/>
 
 ```java
 // Initialize configuration with the FF4J configuration implementation
 FF4jConfiguration ff4jConfig = new FF4jConfiguration(new InMemoryPropertyStore("ff4j-properties.xml"));
 // Define the property Store leveraging on archiaus
-PropertyStore archaiusStore   = new PropertyStoreArchaius(ff4jConfig);
+PropertyStore archaiusStore = new PropertyStoreArchaius(ff4jConfig);
 ```
 
 ```java
@@ -566,9 +567,7 @@ PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
 
 
 <p align="center">
- <img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
- <img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
- <img src="https://ff4j.github.io/wiki/uc1-commonconfs.png" style="height:100px"/>
+ <img src="https://ff4j.github.io/wiki/uc2-archaius.png" style="height:100px"/>
  <img src="https://ff4j.github.io/wiki/uc2-commonconfs.png" style="height:100px"/>
 </p>
 
