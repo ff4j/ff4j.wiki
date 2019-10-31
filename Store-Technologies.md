@@ -566,9 +566,9 @@ PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
 
 
 <p align="center">
- <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
- <img src="http://ff4j.org/images/wiki/uc1-archaius.png" style="height:100px"/>
- <img src="http://ff4j.org/images/wiki/uc1-commonconfs.png" style="height:100px"/>
- <img src="http://ff4j.org/images/wiki/uc2-commonconfs.png" style="height:100px"/>
+ <img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
+ <img src="https://ff4j.github.io/wiki/uc1-archaius.png" style="height:100px"/>
+ <img src="https://ff4j.github.io/wiki/uc1-commonconfs.png" style="height:100px"/>
+ <img src="https://ff4j.github.io/wiki/uc2-commonconfs.png" style="height:100px"/>
 </p>
 
