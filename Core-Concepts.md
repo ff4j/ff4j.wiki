@@ -147,10 +147,6 @@ ff4j.deleteProperty("p1");
 
 The `FF4j` framework is designed for you to use the class ’org.ff4j.FF4j’ only. Nevertheless seeing what happens behind the scene is mandatory to understand all the implemented capabilities.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/clun/ff4j/master/src/site/resources/images/architecture.png" />
-</p>
-
 * **`FeatureStore`** and **`PropertyStore`** are the interfaces to perform CRUD operations on Feature and Properties respectively. There are several implementations of those 2 interfaces to be able to choose the storage technology you will use among : in memory, database, cache, or NoSQL.
 
 * **`EventRepository`** is an interface to save and perform searches on monitoring events. There are several implementations available for this interface. To ensure better performance, writing monitoring events is done asynchronously. The `EventPublisher` push events into a blocking queue where dedicated threads will invoke the
