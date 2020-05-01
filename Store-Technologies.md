@@ -571,3 +571,47 @@ PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
  <img src="https://ff4j.github.io/wiki/uc2-commonconfs.png" style="height:100px"/>
 </p>
 
+## ElasticSearch 
+
+Elasticsearch is a search engine based on the Lucene library. It provides a distributed, multitenant-capable full-text search engine with an HTTP web interface and schema-free JSON documents. Elasticsearch is developed in Java. Following an open-core business model, parts of the software are licensed under various open-source licenses (mostly the Apache License),[2] while other parts fall under the proprietary (source-available) Elastic License. Official clients are available in Java, .NET (C#), PHP, Python, Apache Groovy, Ruby and many other languages. According to the DB-Engines ranking, Elasticsearch is the most popular enterprise search engine followed by Apache Solr, also based on Lucene. [source wikipedia](https://en.wikipedia.org/wiki/Elasticsearch)
+
+The 3 stores are implmented `FeatureStore`, `PropertyStore` and `EventRepository` where the most useful should be probably the last one. For ff4j 1.9 the store has been rewritten to support Elastic 6+.
+
+To use Elastic define the following dependency:
+```xml
+<dependency>
+ <groupId>org.ff4j</groupId>
+ <artifactId>ff4j-store-elastic</artifactId>
+ <version>${ff4j.version}</version>
+ </dependency>
+```
+
+The connectivity leverage on the [JEST library](https://github.com/searchbox-io/Jest). It will connect to the database using some HTTP connectivity.
+
+First thing is to define a `JestClient` using either your own logic (recommended to properly setup the connectivity) or use the utility method we provide `ElasticQueryHelper.createDefaultJestClient`
+```java
+@Bean
+public JestClient jestClient() {
+ try {
+  return ElasticQueryHelper.createDefaultJestClient(new URL(elasticUrl));
+ } catch (MalformedURLException e) {
+  throw new IllegalArgumentException("Invalid url for elastic please check 'elastic.url' property",e);
+ }
+}
+```
+
+Then use it to create the stores. Events, Properties and Features are stored in 3 different indices by default `ff4j_features`, `ff4j_events` and `ff4j_properties` but you can override the value in the constructor.
+```java
+@Bean
+public FF4j getFF4j(JestClient jestClient) {
+ FF4j ff4j = new FF4j();
+ ff4j.setFeatureStore(new FeatureStoreElastic(jestClient));
+ // ff4j.setFeatureStore(new FeatureStoreElastic(jestClient), "my_custom_index");
+ ff4j.setPropertiesStore(new PropertyStoreElastic(jestClient));
+ ff4j.setEventRepository(new EventRepositoryElastic(jestClient));
+ return ff4j;
+}
+```
+
+We also provide a sample Kibana Dashboard  
+<img src="https://ff4j.github.io/wiki/kibana.png" style="height:100px"/>
