@@ -32,7 +32,7 @@
   * [AWS SSM Parameter Store](Store-Technologies#aws-ssm-parameter-store)
   * [Cassandra](Store-Technologies#cassandra)
   * [Commons-Configuration](Store-Technologies#commonsconfiguration)
-  * [ElasticSearch](Store-Technologies#elasticsearch)
+  * [ElasticSearch](Store-Technologies#-elasticsearch)
   * [EhCache](Store-Technologies#ehcache)
   * [HttpClient](Store-Technologies#httpclient)
   * [InMemory](Store-Technologies#inmemory)
