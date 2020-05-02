@@ -577,7 +577,7 @@ PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
 
 For this database, the 3 stores have been implemented `FeatureStore`, `PropertyStore` and `EventRepository` where the most useful should be probably the last one.
 
- - `From FF4j 1.9 the store has been rewritten to support Elastic 6+.`
+ - `From FF4j 1.8.5 the store has been rewritten to support Elastic 6+.`
 
 #### 1. Import relevant dependency
 ```xml
@@ -754,7 +754,7 @@ Here are the resources to work with `Elastic`
 | Resources        | URL           |
 | ------------- |:-------------| 
 | Working Spring Boot 1x      | [ff4j-springboot1x-elastic](https://github.com/ff4j/ff4j-samples/tree/master/spring-boot-1x/ff4j-springboot1x-elastic) |
-| Working Spring Boot 2x      | [ff4j-spring-boot-elastic](https://github.com/ff4j/ff4j-samples/tree/master/spring-boot-2x/ff4j-spring-boot-elastic)      | 
+| Working Spring Boot 2x      | [ff4j-spring-boot-elastic]https://github.com/ff4j/ff4j-samples/tree/master/spring-boot-2x/ff4j-sample-springboot2x-elastic)      | 
 | A Kibana Dashboard | [sample dashboard](https://github.com/ff4j/ff4j/blob/master/ff4j-store-elastic/src/test/resources/ff4j-kibana-dashboard.ndjson)     | 
 
 *The webui with 3 stores initialized:*
@@ -762,3 +762,4 @@ Here are the resources to work with `Elastic`
 
 *The provided Kibana Dashboard:*
 ![pic](https://github.com/ff4j/ff4j.github.io/blob/master/images/db-elastic/kibana-dashborad.png?raw=true)
+
