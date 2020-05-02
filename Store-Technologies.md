@@ -571,13 +571,15 @@ PropertyStore archaiusStore2 = new PropertyStoreArchaius(dynConfig);
  <img src="https://ff4j.github.io/wiki/uc2-commonconfs.png" style="height:100px"/>
 </p>
 
-## ElasticSearch 
+## ![elastic](https://github.com/ff4j/ff4j/blob/master/ff4j-web/src/main/resources/static/img/db/db-elastic.png?raw=true) ElasticSearch 
 
-Elasticsearch is a search engine based on the Lucene library. It provides a distributed, multitenant-capable full-text search engine with an HTTP web interface and schema-free JSON documents. Elasticsearch is developed in Java. Following an open-core business model, parts of the software are licensed under various open-source licenses (mostly the Apache License),[2] while other parts fall under the proprietary (source-available) Elastic License. Official clients are available in Java, .NET (C#), PHP, Python, Apache Groovy, Ruby and many other languages. According to the DB-Engines ranking, Elasticsearch is the most popular enterprise search engine followed by Apache Solr, also based on Lucene. [source wikipedia](https://en.wikipedia.org/wiki/Elasticsearch)
+*Elasticsearch is a search engine based on the Lucene library. It provides a distributed, multitenant-capable full-text search engine with an HTTP web interface and schema-free JSON documents. Elasticsearch is developed in Java. Following an open-core business model, parts of the software are licensed under various open-source licenses (mostly the Apache License),[2] while other parts fall under the proprietary (source-available) Elastic License. Official clients are available in Java, .NET (C#), PHP, Python, Apache Groovy, Ruby and many other languages. According to the DB-Engines ranking, Elasticsearch is the most popular enterprise search engine followed by Apache Solr, also based on Lucene. [source wikipedia](https://en.wikipedia.org/wiki/Elasticsearch)*
 
-The 3 stores are implmented `FeatureStore`, `PropertyStore` and `EventRepository` where the most useful should be probably the last one. For ff4j 1.9 the store has been rewritten to support Elastic 6+.
+For this database, the 3 stores have been implemented `FeatureStore`, `PropertyStore` and `EventRepository` where the most useful should be probably the last one.
 
-To use Elastic define the following dependency:
+ - `From FF4j 1.9 the store has been rewritten to support Elastic 6+.`
+
+#### 1. Import relevant dependency
 ```xml
 <dependency>
  <groupId>org.ff4j</groupId>
@@ -586,32 +588,177 @@ To use Elastic define the following dependency:
  </dependency>
 ```
 
-The connectivity leverage on the [JEST library](https://github.com/searchbox-io/Jest). It will connect to the database using some HTTP connectivity.
+The connectivity to `Elastic` leverage on the [JESTClient library](https://github.com/searchbox-io/Jest) by searchbox-io. It will connect to the database using some `HTTP` connectivity. You need to define a `JestClient` object or bean using either your own logic *(recommended to properly setup the connectivity)* or use the utility method we provide `ElasticQueryHelper.createDefaultJestClient`.
 
-First thing is to define a `JestClient` using either your own logic (recommended to properly setup the connectivity) or use the utility method we provide `ElasticQueryHelper.createDefaultJestClient`
+#### 2. Define `JestClient` object
 ```java
 @Bean
 public JestClient jestClient() {
  try {
-  return ElasticQueryHelper.createDefaultJestClient(new URL(elasticUrl));
- } catch (MalformedURLException e) {
-  throw new IllegalArgumentException("Invalid url for elastic please check 'elastic.url' property",e);
- }
+   return ElasticQueryHelper.createDefaultJestClient(new URL(elasticUrl));
+ } catch (MalformedURLException e) { ... }
 }
 ```
 
-Then use it to create the stores. Events, Properties and Features are stored in 3 different indices by default `ff4j_features`, `ff4j_events` and `ff4j_properties` but you can override the value in the constructor.
+#### 3. Define `FF4j` object
+
+In Elastic Events, Properties and Features are stored in 3 different indices. The default names are (they will be created if not exist) `ff4j_features`, `ff4j_events` and `ff4j_properties` but you can override the value in the constructor.
+
 ```java
 @Bean
 public FF4j getFF4j(JestClient jestClient) {
  FF4j ff4j = new FF4j();
  ff4j.setFeatureStore(new FeatureStoreElastic(jestClient));
- // ff4j.setFeatureStore(new FeatureStoreElastic(jestClient), "my_custom_index");
  ff4j.setPropertiesStore(new PropertyStoreElastic(jestClient));
  ff4j.setEventRepository(new EventRepositoryElastic(jestClient));
+ // Changing name of Feature index using the constructor
+ // ff4j.setFeatureStore(new FeatureStoreElastic(jestClient), "my_custom_index");
  return ff4j;
 }
 ```
 
-We also provide a sample Kibana Dashboard  
-<img src="https://ff4j.github.io/wiki/kibana.png" style="height:100px"/>
+#### 4. Schema
+
+As stated before Events, Properties and Features are stored in 3 different indices. The default names are *(they will be created if not exist)* `ff4j_features`, `ff4j_events` and `ff4j_properties` but you can override the value in the constructor. 
+
+The objects `Feature`, `Properties` and `Events` are simply serialized in JSON. We don't define the `_uid` we are using a custom proper `id`. As such the objects in the DB are
+
+**Feature:**
+```json
+{
+  "_index": "ff4j_features",
+  "_type": "feature",
+  "_id": "i6kk0XEBKI8Aw8mO_-sY",
+  "_version": 1,
+  "_score": 0,
+  "_source": {
+    "uid": "first",
+    "enable": true,
+    "description": "description",
+    "permissions": [
+      "USER"
+    ],
+    "customProperties": {
+      "myLogLevel": {
+        "name": "myLogLevel",
+        "type": "org.ff4j.property.PropertyLogLevel",
+        "value": "DEBUG",
+        "fixedValues": [
+          "TRACE",
+          "ERROR",
+          "INFO",
+          "FATAL",
+          "DEBUG",
+          "WARN"
+        ]
+      },
+      "digitValue": {
+        "name": "digitValue",
+        "type": "org.ff4j.property.PropertyInt",
+        "value": "1",
+        "fixedValues": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "ppint": {
+        "name": "ppint",
+        "type": "org.ff4j.property.PropertyInt",
+        "value": "12"
+      },
+      "ppstring": {
+        "name": "ppstring",
+        "type": "org.ff4j.property.PropertyString",
+        "value": "hello"
+      },
+      "ppdouble": {
+        "name": "ppdouble",
+        "type": "org.ff4j.property.PropertyDouble",
+        "value": "12.5"
+      },
+      "ppListInt": {
+        "name": "ppListInt",
+        "type": "org.ff4j.property.PropertyString",
+        "value": "12,13,14"
+      },
+      "ppboolean": {
+        "name": "ppboolean",
+        "type": "org.ff4j.property.PropertyBoolean",
+        "value": "true",
+        "fixedValues": [
+          "false",
+          "true"
+        ]
+      },
+      "regionIdentifier": {
+        "name": "regionIdentifier",
+        "type": "org.ff4j.property.PropertyString",
+        "value": "AMER",
+        "fixedValues": [
+          "SSSS",
+          "AMER",
+          "EAST"
+        ]
+      }
+    }
+  }
+}
+```
+
+**Property:**
+```json
+{
+  "_index": "ff4j_properties",
+  "_type": "property",
+  "_id": "makl0XEBKI8Aw8mOBuue",
+  "_version": 1,
+  "_score": 0,
+  "_source": {
+    "readOnly": false,
+    "name": "k",
+    "type": "org.ff4j.property.PropertyBigDecimal",
+    "value": 200000000.1234567
+  }
+}
+```
+
+**Event:**
+```json
+{
+  "_index": "ff4j_events",
+  "_type": "event",
+  "_id": "boKDpnEBNOvrkWJic7HX",
+  "_version": 1,
+  "_score": 0,
+  "_source": {
+    "uuid": "5da2cd94-9b32-4410-9ff2-38d22d36f839",
+    "timestamp": 1587636564918,
+    "duration": 0,
+    "hostName": "clunhost",
+    "source": "EMBEDDED_SERVLET",
+    "name": "f2",
+    "type": "feature",
+    "action": "checkOn",
+    "customKeys": {}
+  }
+}
+```
+
+#### 5. Samples Codes and resources
+
+
+Here are the resources to work with `Elastic`
+
+| Resources        | URL           |
+| ------------- |:-------------| 
+| Working Spring Boot 1x      | [ff4j-springboot1x-elastic](https://github.com/ff4j/ff4j-samples/tree/master/spring-boot-1x/ff4j-springboot1x-elastic) |
+| Working Spring Boot 2x      | [ff4j-spring-boot-elastic](https://github.com/ff4j/ff4j-samples/tree/master/spring-boot-2x/ff4j-spring-boot-elastic)      | 
+| A Kibana Dashboard | [sample dashboard](https://github.com/ff4j/ff4j/blob/master/ff4j-store-elastic/src/test/resources/ff4j-kibana-dashboard.ndjson)     | 
+
+*The webui with 3 stores initialized:*
+![pic](https://github.com/ff4j/ff4j.github.io/blob/master/images/db-elastic/webui-elastic.png?raw=true)
+
+*The provided Kibana Dashboard:*
+![pic](https://github.com/ff4j/ff4j.github.io/blob/master/images/db-elastic/kibana-dashborad.png?raw=true)
