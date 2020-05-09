@@ -1,17 +1,21 @@
 ## Feature
 
-The [`Feature`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent any functionality or treatment. of an application. It is identified by an unique identifier (uid). As the feature toggle purpose is to enable and disable features at runtime, you could expect that each feature will get a state.
+The [`Feature`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/Feature.java) term is used to represent functionality or treatment in an application. It is identified by an unique identifier (uid). Feature toggle purpose is to enable and disable the features at runtime and do so each which will have a state, a boolean flag.
 
-`FF4J` add a few more attributes like a short description, an optional groupName (see [`FeatureGroup`](#group)), an optional access control list (see [`Permissions`](#permissions-and-security)), a flipping strategy (see [`FlippingStrategy`](#flipping-strategy)) but also the capacity to add your own attributes through `customProperties`.
+In the `FF4J`, a feature is an object with multiple extra attributes:
+- A text description to explain the purpose
+- An optional groupName to toggle multiple features at once (see [`FeatureGroup`](#group))
+- An optionalset of permissions to implement RBAC access. (see [`Permissions`](#permissions-and-security)) 
+- An optional flipping strategy to implement your predicates (see [`FlippingStrategy`](#flipping-strategy)) 
+- A key/value map to define custom `customProperties`. 
 
+Here a few usages:
 ```java
-// Simplest declaration
+// Constructors
 Feature f1 = new Feature("f1");
-
-// Declare with description and initial state
 Feature f2 = new Feature("f2", false, "sample description");
-        
-// Illustrate ACL & Group
+
+// Permissions
 Set < String > permission = new HashSet<String>();
 permission.add("BETA-TESTER");
 permission.add("VIP");
@@ -35,8 +39,10 @@ Feature f7 = new Feature("f7");
 f7.setFlippingStrategy(new WhiteListStrategy("localhost"));
 ```
 
+This is not likely that you do have to create the `Features` objects on your own (except for tests). They will be stored in the FeatureStore and purpose is really to `check` the status at runtime. You may want to create them through the webUI or configuration files.
+
 ## FeatureStore
-The [`FeatureStore`](https://github.com/clun/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java) is the persistent unit to store the features with their attributes and status. It proposes a set of CRUD operations to administrate features but also groups of features and permissions of features. They are a dozen implementations for different technologies as detailed [here](Flipping-Strategies).
+[`FeatureStore`](https://github.com/ff4j/ff4j/blob/master/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java) is the storage technology to save features with their attributes and statuses. You will find CRUD operations and utility method to interact with features (*createSchema, grantPermissions,*). They are a dozen implementations for different technologies as detailed [here](Flipping-Strategies).
 
 ```java
 InMemoryFeatureStore fStore = new InMemoryFeatureStore();
