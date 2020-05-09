@@ -4,7 +4,7 @@
 * [Getting Started](Getting-Started)
   * [5 min tutorial](Getting-Started#5-minutes-tutorial)
   * [Access Samples](Getting-Started#codes-samples)
-* [Core Concepts](Core-Concepts)
+* [3. Core Concepts](Core-Concepts)
   * [Features](Core-Concepts#feature)
   * [FeatureStore](Core-Concepts#featurestore)
   * [PropertyStore](Core-Concepts#propertystore)
