@@ -364,9 +364,25 @@ return featureNames
 [`FeatureStoreDynamoDB`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/feature/FeatureStoreDynamoDB.java) and [`PropertyStoreDynamoDB`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/property/PropertyStoreDynamoDB.java) in the module `ff4j-store-aws-dynamodb` will store your features and properties in [Amazon DynamoDB](https://aws.amazon.com/dynamodb). 
 
 ### Table creation
-The connectivity to DynamoDB relies on [AWS SDK](https://aws.amazon.com/sdk-for-java/), more especially on `com.amazonaws:aws-java-sdk-dynamodb` maven dependency. In order to use this store, you will need DynamoDB tables (one for features, one for properties). Two options are possible: 
+The connectivity to DynamoDB relies on [AWS SDK](https://aws.amazon.com/sdk-for-java/), more especially on `com.amazonaws:aws-java-sdk-dynamodb` maven dependency. 
 
-- Either you let FF4J create it for you with the default configuration ([ProvisionedThroughput: 5 Read Capacity Units & 5 Write Capacity Units](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html))
+In order to use this store, you will need DynamoDB tables (one for features, one for properties). Two options are possible: 
+
+- Either you let FF4J create it for you. To do so, you must create a **ff4j-dynamodb.properties** file with the following content and put it in your classpath:
+
+```
+ff4j.store.dynamodb.feature.table.name=<your feature table name>
+ff4j.store.dynamodb.feature.table.billing=[PROVISIONED|PAY_PER_REQUEST]
+ff4j.store.dynamodb.feature.table.billing.rcu=<int value>
+ff4j.store.dynamodb.feature.table.billing.wcu=<int value>
+
+ff4j.store.dynamodb.property.table.name=<your property table name>
+ff4j.store.dynamodb.property.table.billing=[PROVISIONED|PAY_PER_REQUEST]
+ff4j.store.dynamodb.property.table.billing.rcu=<int value>
+ff4j.store.dynamodb.property.table.billing.wcu=<int value>
+```
+(rcu and wcu are only needed when billing=PROVISIONED: See [documentation](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html) for more information related to DynamoDB billing mode)
+
 - Or you create it on your own. You must keep the same attribute names (see [`DynamoDBConstants`](https://github.com/ff4j/ff4j/blob/master/ff4j-store-aws-dynamodb/src/main/java/org/ff4j/dynamodb/DynamoDBConstants.java) for the list of attributes), but you can change the table name, index name, billing mode and throughput. 
 
 Sample for feature:
@@ -430,8 +446,10 @@ ff4j.setFeatureStore(new FeatureStoreDynamoDB());
 ff4j.setPropertiesStore(new PropertyStoreDynamoDB());
 ```
 
+**DEPRECATED** use ff4j-dynamodb.properties file to customize table name:
+
 ```java
-// Custom table name
+// Custom table name (DEPRECATED)
 ff4j.setFeatureStore(new FeatureStoreDynamoDB("MySuperFeatureTable"));
 ff4j.setPropertiesStore(new PropertyStoreDynamoDB("MySuperPropertyTable"));
 ```
