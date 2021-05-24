@@ -306,7 +306,8 @@ public class PonderationFlippingStrategyTest {
     assertTrue(ff4j.check("pond_1"));
     // Given : weight = 60% 
     assertTrue(ff4j.exist("pond_06"));
-    // When : Try 1 million times double success = 0.0;
+    // When : Try 1 million times 
+    double success = 0.0;
     for (int i = 0; i < 1000000; i++) { 
       if (ff4j.check("pond_06")) {
        success++;
