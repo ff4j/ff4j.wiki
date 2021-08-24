@@ -2,7 +2,7 @@ Welcome to this getting started. No chichat let's get rolling.
 
 ## Docker Demo
 
-Fastest way to get your hands on the `FF4j` console and everything is may to run the demo with Docker. To do it, execute the following command
+Fastest way to get your hands on the `FF4j` console and everything is to run the demo with Docker. To do it, execute the following command
 
 ```
 docker run -p 8080:8080 clunven/ff4j:ff4j-sample-springboot
