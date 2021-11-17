@@ -37,7 +37,7 @@
 </details>
 
 <details>
-<summary><b>Web</b></summary>
+<summary><b>Web Concepts</b></summary>
 <ol>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#web-console">Web console</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#taglib">Tag Lib</a>
@@ -46,22 +46,27 @@
 </ol>
 </details>
 
-* [Store Technologies](Store-Technologies)
-  * [Archaius](Store-Technologies#archaius)
-  * [AWS DynamoDB](Store-Technologies#aws-dynamodb)
-  * [AWS SSM Parameter Store](Store-Technologies#aws-ssm-parameter-store)
-  * [Cassandra](Store-Technologies#cassandra)
-  * [Commons-Configuration](Store-Technologies#commonsconfiguration)
-  * [ElasticSearch](Store-Technologies#-elasticsearch)
-  * [EhCache](Store-Technologies#ehcache)
-  * [HttpClient](Store-Technologies#httpclient)
-  * [InMemory](Store-Technologies#inmemory)
-  * [JCache](Store-Technologies#jcache)
-  * [JDBC](Store-Technologies#jdbc)
-  * [MongoDB](Store-Technologies#mongodb)
-  * [Neo4j](Store-Technologies#neo4j)
-  * [Redis](Store-Technologies#redis) 
-  * [SpringJDBC](Store-Technologies#springjdbc) 
+<details>
+<summary><b>Reference Stores</b></summary>
+<ol>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#inmemory">Default (InMemory)</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#archaius">Archaius</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#aws-dynamodb">AWS Dynamo DB</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#aws-ssm-parameter-store">AWS SSM Parameter Store</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#cassandra">Cassandra</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#commonsconfiguration">Commons Configuration</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#-elasticsearch">Elastic</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#ehcache">EH Cache</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#httpclient">HTTP Client</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#jcache">jCache</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#jdbc">JDBC</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#mongodb">Mongo</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#neo4j">Neo4j</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#redis">Redis</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#springjdbc">Spring JDBC</a>
+</ol>
+</details>
+
 * [Security Providers](Security-Providers)
   * [Spring Security](Security-Providers#spring--security)
 * [Flipping Strategies](Flipping-Strategies)
