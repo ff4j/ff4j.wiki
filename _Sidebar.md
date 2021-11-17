@@ -8,6 +8,8 @@
 </ol>
 </details>
 
+`Specifications`
+
 <details>
 <summary><b>Core Concepts</b></summary>
 <ol>
@@ -46,8 +48,10 @@
 </ol>
 </details>
 
+`Technologies`
+
 <details>
-<summary><b>Stores Technologies</b></summary>
+<summary><b>Stores</b></summary>
 <ol>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#inmemory">Default (InMemory)</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#archaius">Archaius</a>
