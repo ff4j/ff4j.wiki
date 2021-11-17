@@ -47,7 +47,7 @@
 </details>
 
 <details>
-<summary><b>Reference Stores</b></summary>
+<summary><b>Stores Technologies</b></summary>
 <ol>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#inmemory">Default (InMemory)</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#archaius">Archaius</a>
@@ -67,16 +67,28 @@
 </ol>
 </details>
 
-* [Security Providers](Security-Providers)
-  * [Spring Security](Security-Providers#spring--security)
-* [Flipping Strategies](Flipping-Strategies)
-  * [BlackList](Flipping-Strategies#blackliststrategy)
-  * [ClientFilter](Flipping-Strategies#clientfilterstrategy)
-  * [DarkLaunch](Flipping-Strategies#darklaunchstrategy)
-  * [Drools](Flipping-Strategies#Drools)
-  * [Expression](Flipping-Strategies#Expression)
-  * [OfficeHour](Flipping-Strategies#OfficeHour)
-  * [Ponderation](Flipping-Strategies#ponderationstrategy)
-  * [ReleaseDate](Flipping-Strategies#ReleaseDate)
-  * [ServerFilter](Flipping-Strategies#serverfilterstrategy)
-  * [WhiteList](Flipping-Strategies#whiteliststrategy)
+<details>
+<summary><b>Security Providers</b></summary>
+<ol>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Security-Providers#spring--security">Spring Security</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Security-Providers#shiro">Apache Shiro</a>
+</ol>
+</details>
+
+<details>
+ <summary>
+  <b>Flipping Strategies</b></summary>
+ <ol>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#blackliststrategy">BlackList</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#clientfilterstrategy">ClientFilter</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#darklaunchstrategy">BlackList</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#blackliststrategy">DarkLaunch</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#Drools">Drools</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#expressiom">Expression</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#OfficeHour">OfficeHour</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#ponderationstrategy">Ponderation</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#ReleaseDate">Release Date</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#Serverfilterstrategy">serverfilterstrategy</a>
+  <li><a href="https://github.com/ff4j/ff4j/wiki/Flipping-Strategies#whiteliststrategy">White List</a>
+ </ol>
+</details>
