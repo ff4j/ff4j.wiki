@@ -9,24 +9,29 @@
 </details>
 
 <details>
-<summary><b>Core</b></summary>
+<summary><b>Core Concepts</b></summary>
 <ol>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#feature">Features</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#featurestore">Feature Stores</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#propertystore">Property Stores</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j">FF4j</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#feature">Feature</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#featurestore">FeatureStore</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#property">Properyy</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#propertystore">PropertyStore</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-architecture-overview">FF4j Architecture</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-usage">FF4j Usage</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts##permissions-and-security">Security</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#s#flipping-strategy">Flipping Strategy</a>
 </ol>
 </details>
 
-* [Advanced Concepts](Advanced-Concepts)
-  * [Feature Groups](Advanced-Concepts#feature-groups)
-  * [Aspect Oriented Prog.](Advanced-Concepts#aspect-oriented-programming)
-  * [Audit](Advanced-Concepts#audit--monitoring)
-  * [Caching](Advanced-Concepts#caching)
-  * [Spring integration](Advanced-Concepts#spring-integration)
-  * [Spring-Boot integration](Advanced-Concepts#spring-boot)
+<details>
+<summary><b>Advanced Concepts</b></summary>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#feature-groups">Feature Groups</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#aspect-oriented-programming">Aspect Oriented Prog.</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#audit--monitoring>Audit</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#caching>Caching</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#spring-integration>Spring</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#spring-boot>Spring Boot</a>
+<ol>
+
 * [Web Concepts](Web-Concepts)
   * [Administration Console](Web-Concepts#web-console)
   * [TagLib](Web-Concepts#taglib)
