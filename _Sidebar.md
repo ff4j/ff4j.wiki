@@ -24,22 +24,28 @@
 
 <details>
 <summary><b>Advanced Concepts</b></summary>
+<ol>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#feature-groups">Feature Groups</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#aspect-oriented-programming">Aspect Oriented Prog.</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#audit--monitoring>Audit</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#caching>Caching</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#spring-integration>Spring</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Advanced-Concepts#spring-boot>Spring Boot</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Administration-&-UI#command-line-interface">Command Line Interface</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Administration-&-UI#jmx-support">JMX Support</a>
 <ol>
+</details>
 
-* [Web Concepts](Web-Concepts)
-  * [Administration Console](Web-Concepts#web-console)
-  * [TagLib](Web-Concepts#taglib)
-  * [Thymeleaf integration](Web-Concepts#thymeleaf)
-  * [Web API](Web-Concepts#rest-api)  
-* [UI and Administration](Administration-&-UI)
-  * [Command Line interface](Administration-&-UI#command-line-interface)
-  * [JMX Support](Administration-&-UI#jmx-support)
+<details>
+<summary><b>Web</b></summary>
+<ol>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#web-console">Web console</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#taglib">Tag Lib</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#thymeleaf">Thymeleaf Tags</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Web-Concepts#rest-api">REST Api</a>
+</ol>
+</details>
+
 * [Store Technologies](Store-Technologies)
   * [Archaius](Store-Technologies#archaius)
   * [AWS DynamoDB](Store-Technologies#aws-dynamodb)
