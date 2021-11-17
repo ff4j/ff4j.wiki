@@ -1,15 +1,25 @@
-* [1. Overview](https://github.com/ff4j/ff4j/wiki)
-  * [Definition](#definitions)
-* [2. Getting Started](Getting-Started)
-  * [5 min tutorial](Getting-Started#5-minutes-tutorial)
-  * [Access Samples](Getting-Started#codes-samples)
-* [3. Core Concepts](3.-Core-Concepts)
-  * [Features](Core-Concepts#feature)
-  * [FeatureStore](Core-Concepts#featurestore)
-  * [PropertyStore](Core-Concepts#propertystore)
-  * [FF4j](Core-Concepts#ff4j)
-  * [Permissions and security](Core-Concepts#permissions-and-security)
-  * [Flipping Strategy](Core-Concepts#flipping-strategy)
+<b><u><a href="https://github.com/ff4j/ff4j/wiki">Home</a></u></b><span>
+
+<details>
+<summary><b>Getting Started</b></summary>
+<ol>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Getting-Started#5-minutes-tutorial">Start in 5 minutes</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Getting-Started#Getting-Started#codes-samples">Code Samples</a>
+</ol>
+</details>
+
+<details>
+<summary><b>Core</b></summary>
+<ol>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#feature">Features</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#featurestore">Feature Stores</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#propertystore">Property Stores</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j">FF4j</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts##permissions-and-security">Security</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#s#flipping-strategy">Flipping Strategy</a>
+</ol>
+</details>
+
 * [Advanced Concepts](Advanced-Concepts)
   * [Feature Groups](Advanced-Concepts#feature-groups)
   * [Aspect Oriented Prog.](Advanced-Concepts#aspect-oriented-programming)
