@@ -15,7 +15,7 @@
 <ol>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#feature">Feature</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#featurestore">FeatureStore</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#property">Properyy</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#property">Property</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#propertystore">PropertyStore</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-architecture-overview">FF4j Architecture</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-usage">FF4j Usage</a>
