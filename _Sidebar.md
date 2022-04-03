@@ -19,8 +19,8 @@
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#propertystore">PropertyStore</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-architecture-overview">FF4j Architecture</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#ff4j-usage">FF4j Usage</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts##permissions-and-security">Security</a>
-<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#s#flipping-strategy">Flipping Strategy</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#permissions-and-security">Security</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Core-Concepts#flipping-strategy">Flipping Strategy</a>
 </ol>
 </details>
 
