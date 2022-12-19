@@ -59,6 +59,7 @@
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#aws-ssm-parameter-store">AWS SSM Parameter Store</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#cassandra">Cassandra</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#commonsconfiguration">Commons Configuration</a>
+<li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#consul-io">Consul</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#-elasticsearch">Elastic</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#ehcache">EH Cache</a>
 <li><a href="https://github.com/ff4j/ff4j/wiki/Store-Technologies#httpclient">HTTP Client</a>
