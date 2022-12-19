@@ -190,6 +190,19 @@ ff4j.setPropertiesStore(new JdbcPropertyStore(ds));
 ff4j.setEventRepository(new JdbcEventRepository(ds));
 ```
 
+## Consul IO
+
+[Consul](https://www.consul.io/) is a service discovery software. It allows to give the endpoints list for a service a runtime. It also provide a store. This is it, perfect location for features states and properties.
+
+```java
+// Given a consul connection
+Consul c = Consul.builder().withUrl("http://localhost:8800").build();
+ConsulConnection connection = new ConsulConnection(c);
+// Get the feature Store
+FeatureStoreConsul consultFeatureStore = new FeatureStoreConsul(connection);
+PropertyStoreConsul consultPropertyStore = new PropertyStoreConsul(connection);
+```
+
 ## Spring JDBC
 
 #### Rational
