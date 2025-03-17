@@ -11,4 +11,4 @@
 
 ## Use Cases
 
-Use cases can be found on the home page of FF4j [ff4j.org](http://ff4j.org)
+Use cases can be found on the home page of FF4j [ff4j.github.io](https://ff4j.github.io/)
